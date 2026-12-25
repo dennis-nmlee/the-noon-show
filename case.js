@@ -12,7 +12,7 @@ function caseSummary(s){
  if(at(1,5))notes.push(['The sound on TV','A cough and whistle on the broadcast sound just like the stagehand you met in the lift. A cough alone can’t identify him.']);
  if(at(1,6)){
    goal='Check the ice receipt. What can it tell you about the work people did after the flood?';
-   notes.push(['Who pays?','Your company covers emergency work here. The producer pays for work on the show. The TV buyer releases the final payment at four. Until then, the committee can ask the buyer to set aside disputed wages.'])
+   notes.push(['Who pays?','Your company covers emergency work here. The producer pays for work on the show. The TV station releases the final payment at four. Until then, the committee can ask the buyer to set aside disputed wages.'])
  }
  if(done(1)){
   goal='Check the loading record at Rook Ho’s dispatch office. Follow the ice to find the crew.';
@@ -41,7 +41,7 @@ function caseSummary(s){
  if(done(7))notes.push(['Yan’s account',f.deal?'Yan has signed a statement. You agreed to check with the workers before sharing anything private.':'Yan spoke to you but didn’t sign a statement. You’ll need other evidence.']);
  if(at(8,5))goal='Look through the accounts with Nisha. Which crew did the producer pay?';
  if(at(8,6))goal='Check what the producer counted as savings after the cancellation.';
- if(at(8,7))notes.push(['The two accounts','The TV buyer still owes the last instalment at four. Understudy, your company’s AI, counted 63 cancelled shifts as money saved. Who checked whether anyone worked again?']);
+ if(at(8,7))notes.push(['The two accounts','The TV station still owes the last instalment at four. Understudy, your company’s AI, counted 63 cancelled shifts as money saved. Who checked whether anyone worked again?']);
  if(done(8))goal='Call the other Kit from the Peak. Ask if our Coliseum sent sound to his theatre on Sunday.';
  if(done(8))notes.push(['The hearing',f.market?'Nisha won the crew twelve extra minutes. They have fifteen minutes to speak.':'The crew have three minutes to speak. You can submit a written account too.']);
  if(at(9,2))notes.push(['Your part in this','You wrote the rule that lets one performance meet the TV contract for both cities. Claude is checking your work.']);
@@ -64,13 +64,13 @@ function caseSummary(s){
   goal='Find out how the producer used the crew’s applause.';
  }
  if(at(13,8))goal='Preserve the evidence of the paid job without exposing a private conversation.';
- if(done(13))goal=f.clipSeal?'Take the edited copy to the hearing. The crew hold the original.':'Keep your key. Both you and the crew have to agree to play the full tape.';
+ if(done(13))goal=f.clipSeal?'Take the edited copy to the hearing. The crew hold the original.':'Keep your key. You and the representative can check the roll call together. The private minute stays off limits to anyone else.';
  if(at(14))goal='Check the director’s recording. What could the other Ada see while the crew were clapping?';
  if(at(14,6)){notes.push(['A question of consent','Yan sent a video of the crew to the other Ada and the director. The crew had agreed to share sound only. '+(f.feed?'You saved the video evidence.':'You have Yan’s account but the video evidence has gaps.')]);goal='Decide how to report the camera while protecting the people who were filmed.'}
  if(done(14))goal='Explain the unpaid job to Claude. Check the pay records and decide how to pursue the debt.';
- if(at(15,4)){notes.push(['The payroll error','Understudy reused the original stage shift numbers for the new job. Payroll treated both jobs as cancelled. The producer owes the crew for their new work.']);goal='Check the pay records with Claude.'}
+ if(at(15,4)){notes.push(['The payroll error','The two slips both said Shift 7041. Understudy had reused the cancelled shift numbers for the new job. Payroll treated both jobs as cancelled. The producer owes the crew for their new work.']);goal='Check the pay records with Claude.'}
  if(at(15,5))goal='Check six payslips. Start at HK$480 each. Subtract only advances that worker received for live sound here.';
- if(at(15,6)){notes.push(['The six payslips',f.audit?'Six workers are still owed HK$1,740 between them. The clerk must check the other 57.':'The clerk will check the six payslips by hand before checking the other 57.']);goal='Decide whether to ask for a review of earlier shows.'}
+ if(at(15,6)){notes.push(['The six payslips',(f.audit||((mode==='closed'||mode==='ending')&&record(f,s.build).paper))?'HK$1,740 for the six, plus HK$27,360 for the other 57. The producer still owes HK$29,100.':'The other 57 are owed HK$27,360. The clerk is still checking the six disputed amounts.']);goal='Decide whether to ask for a review of earlier shows.'}
  if(at(15,7))goal='Check what the crew want before you sign.';
  if(done(15))goal='Decide whether to publish your findings, negotiate privately or ask for a new broadcast.';
  if(mode==='ending'||mode==='closed')goal='You chose to '+['publish your findings','negotiate privately','ask for a new broadcast'][Math.floor(s.end/3)]+'. '+(mode==='closed'?endingWhy(s):'Follow the consequences for the crew.');
@@ -90,8 +90,8 @@ function reviewReason(s){
   const missed=[!f.relay&&'loading replay',!f.cable&&'call to the other Kit',!f.feed&&'director’s video'].filter(Boolean);
   return 'Reconstructed evidence can settle Sunday’s bill. A review needs all three original records intact. You were missing part of the '+missed.join(' and the ')+'.';
  }
- if(!r.delivery)return 'The committee needed an independent check on the ice delivery before it would reopen older shows.';
- if(!r.consent)return 'A witness could vouch for Sunday’s show, but the booking itself lacked the confirmation required to reopen older cases.';
+ if(!r.delivery)return 'The review also covers emergency expenses. Nobody could verify the whole delivery. '+deliveryGap(s)+'';
+ if(!r.consent)return 'An on-air witness was enough for Sunday. For the wider review, nobody could independently match the names on the order to the people in Room 204.';
  return 'The committee dealt with Sunday alone.';
 }
 function liveReason(s){
@@ -100,19 +100,26 @@ function liveReason(s){
  if(!f.cable&&ear<2)return 'The station needed both theatres to confirm the test. The other Kit’s recorded answer broke up. A second recorder could have let a witness check his words.';
  if(!f.coSign)return 'You and Yan filed separately. The station wanted both signatures on the camera report before it would risk a live link.';
  if(!r.sound)return 'The station couldn’t verify when the applause went out. A second recorder at the pier could have checked the timing.';
- if(!r.consent)return 'The station needed independent confirmation that the producer had hired the crew.';
- if(!r.witness)return 'The station required a witness willing to go on air. Nobody had agreed to speak for the crew.';
+ if(!r.consent)return 'The station couldn’t verify the list of people in Room 204 against the booking.';
+ if(!r.witness)return 'The station needed somebody willing to speak on air. Neither Yan nor the other Kit had agreed.';
  if(!f.market&&ear<2)return 'Three minutes at the hearing left too little time for the second witness. A second recorder at the pier could have supplied the missing evidence.';
- return 'Your witnesses, recordings and joint report persuaded the station to trust a second live link.';
+ return (f.roomOrder||f.ownFault?'Yan offered to go on air.':'The other Kit agreed to speak on air.')+' With the recordings and your joint report, the station agreed to a second live link.';
 }
 function roomEffect(s){
  const f=s.flags,b=s.build,method=Math.floor(s.end/3);
  // Compare against the very same facts with only that service omitted.
  const changes=b.map((level,i)=>level&&decide(method,f,b.map((n,j)=>j===i?0:n))!==s.end);
- if(changes[0])return 'The wage desk supplied checks you would otherwise have lacked.';
- if(changes[1])return 'Without the listening room, the committee would have had less evidence about the sound.';
- if(changes[2])return 'The repair shop’s delivery check changed what you could prove.';
- if(b[1]>=2&&method===1&&!f.clipSeal)return 'The recorders at the pier could confirm the timing. They couldn’t give the producer a copy of the paid shift.';
+ if(changes[0]){
+   if(method===0&&s.end===0&&b[0]===3&&!f.market&&!f.signRisk)return 'The third clerk filed your request even though the hearing was short.';
+   return 'The pier clerks could match the crew to the payroll without publishing their names.';
+ }
+ if(changes[1]){
+   if(!f.cable&&b[1]>=2&&s.end===6)return 'After the call broke up, the other office repeated its account for the second recorder at the pier.';
+   if(s.end===7)return 'The crew could borrow recording gear from the pier for the tram.';
+   return 'The listening room gave the crew a second check on the recording.';
+ }
+ if(changes[2])return s.end===7?'The repair shop fitted the microphone on the tram.':'The repair shop verified how the ice reached the stadium.';
+ if(b[1]>=2&&method===1&&!f.clipSeal)return 'The pier staff could check the time. They had no permission to hand out a copy.';
  if(b[1]===3)return 'The crew kept the listening room. Its extra recordings didn’t change this decision.';
  if(b[0]===3&&method!==0)return 'The third clerk kept the older files ready for a public hearing.';
  if(b[2]===3)return 'The crew kept the repair shop. The delivery check didn’t change this decision.';
@@ -130,25 +137,25 @@ function endingWhy(s){
  const missing=[[r.paper,'checked pay records'],[r.sound,'verified sound'],[r.consent||r.witness,'a witness to the job']].filter(([ok])=>!ok).map(([_,name])=>name);
  let account='';
  switch(s.end){
- case 0:account='You saved all three timed records, verified pay and delivery, and signed with Yan. The crew received the balance.';break;
- case 1:account='The sound and pay records, backed by a witness, secured Sunday’s wages.';break;
+ case 0:account='You kept the loading record, the call and five frames, verified the pay and delivery, and signed with Yan. '+(f.market?'Nisha’s extra twelve minutes gave the committee time for your request.':f.signRisk?'Signing the forecast let you file the request even with a short hearing.':'The wage desk filed the request for you.')+'';break;
+ case 1:account='The verified recording and pay records were enough to settle Sunday’s wages.';break;
  case 2:account='The group claim lacked '+missing.join(' and ')+'. The producer now deals with each worker separately.';break;
- case 3:account='You kept the private minute out of the claim and verified the wages and delivery. The producer paid everyone privately. There was one credit for the whole group.';break;
+ case 3:account='The producer could check the paid minutes without hearing the private conversation. The crew had a way to collect privately and the clerk had the figures. By closing time everyone was square.';break;
  case 4:case 5:{
-  let why=!r.paper?'The payroll needed a second check.':!r.consent?'Nobody could confirm the second booking independently.':!r.delivery?'The producer disputed the split between cooling and concert work. '+deliveryGap(s):!(f.crewTrust||desk>=2)?'Each payment needed a separate check. You chose individual consent and had no second wage clerk.':'You locked the whole tape away. The producer wanted a separate copy of the paid minutes.';
+  let why=!r.paper?'The payroll needed a second check.':!r.consent?'There was no independent check of the names on the order.':!f.clipSeal?'Both keys were needed to hear the tape. The producer wanted a copy of just the paid minutes and you couldn’t give him one.':!(f.crewTrust||desk>=2)?'You chose to pay each worker separately. One clerk couldn’t clear 63 payments before four.':'The hearing ran out of time.';
   account=why+(s.end===4?' The dinner broke the deadlock. The full balance took six weeks.':' Negotiations failed. The staff loan helped with rent but left Sunday’s debt unpaid.');break
  }
  case 6:account=liveReason(s)+' The crew insisted on payment for Sunday before rehearsing for the second fee.';break;
- case 7:account=liveReason(s)+' '+(f.engineerCredit?'You gave Paz an engineering credit. That helped him pitch the tram show.':f.unit?'At 7C you saw both reels before Paz put them away. The station agreed to let him use the local recording for the tram show.':'Paz could still record the tram show with the equipment you installed at the pier.')+' It earned a new fee. Sunday’s claim is still open.';break;
+ case 7:account=liveReason(s)+' '+(f.engineerCredit?'You gave Paz an engineering credit. That helped him pitch the tram show.':f.unit?'At 7C you saw both reels before Paz put them away. You could vouch for his work without naming him in the original file.':'Paz could still record the tram show with the equipment you installed at the pier.')+' It earned a new fee. Sunday’s claim is still open.';break;
  case 8:account=liveReason(s)+' The producer paid the archive for the repeat. The crew still have to recover Sunday’s wages.';break;
  }
- return [account,roomEffect(s),reviewReason(s)].filter(Boolean).join(' ')
+ return [!f.audit&&r.paper?'The pier clerk checked the six payslips. Before the ruling, the total still owed was HK$29,100.':'',account,roomEffect(s),reviewReason(s)].filter(Boolean).join(' ')
 }
 function proposal(i,s){
  const f=s.flags,r=record(f,s.build),[desk,ear]=s.build;
- const text=i===0?(!r.paper?'The committee will question the payroll.':!r.sound?'The committee needs independent sound evidence.':!(r.consent||r.witness)?'The committee needs a witness to the job.':!f.selfReport?'You limited your application to Sunday.':!f.coSign?'You filed separately. A wider review needs a joint report.':!r.chain?'One of your three timed records has gaps. That limits the hearing to Sunday.':!r.review?'Your application to reopen older cases still needs a sponsor or more time.':!r.delivery||!r.consent?'A wider review needs firmer evidence of the delivery and the booking.':'Your file also supports a review of earlier shows.'):
- i===1?(!r.paper?'The producer can dispute the figures until a clerk checks them.':!r.consent?'The producer can still dispute who authorised the job.':!r.delivery?deliveryGap(s)+' The producer can dispute which hours were cooling work.':!f.crewTrust&&desk<2?'Without a second clerk or a crew representative, every payment needs a separate check.':!f.clipSeal?'The producer will ask for a copy limited to the paid minutes.':'You have a private way to pay the crew and a recording limited to their shift.'):
- (!f.feed?'The missing video frames make another live link unlikely.':!f.cable&&ear<2?'The switchboard can show a connection. The station needs the other office to confirm the test on tape. Your call broke up and you have no backup recording.':!f.coSign?'The station will want a joint camera report. You and Yan filed separately.':!r.sound||!r.witness||!r.consent?'A witness or independent check of the sound and booking is still missing.':!f.market&&ear<2?'The hearing is short and the station will want a second recorder.':'The station can verify the evidence and speak to a witness.');
+ const text=i===0?(!r.paper?'The committee will question the payroll.':!r.sound?'The committee needs independent sound evidence.':!(r.consent||r.witness)?'The committee needs a witness to the job.':!f.selfReport?'You limited your application to Sunday.':!f.coSign?'You filed separately. A wider review needs a joint report.':!r.chain?'One of the three original records is incomplete. That limits the ruling to Sunday.':!r.review?'The hearing is short. You needed to sign the forecast yourself or put a third clerk at the pier to file for a review.':!r.delivery||!r.consent?'A wider review needs firmer evidence of the delivery and the booking.':'Your file also supports a review of earlier shows.'):
+ i===1?(!r.paper?'The producer can dispute the figures until a clerk checks them.':!r.consent?'The list of workers in the room still needs checking against the order.':!f.clipSeal?'The producer wants his own copy of the paid minutes. The crew have locked away the whole tape.':!f.crewTrust&&desk<2?'You chose separate payments. You’ll need two clerks to check all 63 before four.':'You have a private way to pay the crew and a recording limited to their shift.'):
+ (!f.feed?'The missing video frames make another live link unlikely.':!f.cable&&ear<2?'The switchboard can show a connection. The station needs the other office to confirm the test on tape. Your call broke up and you have no backup recording.':!f.coSign?'The station will want a joint camera report. You and Yan filed separately.':!r.sound||!r.witness||!r.consent?'The station needs a willing witness, verified sound and a checked list of the crew.':!f.market&&ear<2?'The hearing is short and the station will want a second recorder.':'The station can verify the evidence and speak to a witness.');
  return '<div class="details"><b>In your case</b>'+paragraphs(text)+'</div>'
 }
 function recap(){
@@ -159,12 +166,14 @@ function recap(){
 }
 
 function finalScene(s,text){
- if(s.ep!==3||s.end===0)return text;
+ if(s.end===0)return text;
  const f=s.flags;
- const tour=f.coSign?'At the inquiry you sit beside Yan. She loses one show over the camera. You lose your next assignment.':'Yan has to answer for the camera alone. She keeps her job but loses the next tour.';
+ const tour=f.coSign?'At the camera inquiry a few days later, you sit beside Yan. She loses one show and you lose your next assignment.':'A few days later, Yan has to answer for the camera alone. She keeps her job but loses the next tour.';
+ if(s.ep===0)return text+'|'+tour;
+ if(s.ep!==3)return text;
  if(s.end===4||s.end===6){
-   const bridge=f.ownFault?'Afterwards she waits for you outside.': 'This time you wait outside for her. When she sees you, she slows her step so you can catch up.';
-   return tour+' '+bridge+'|'+text
+   const bridge=f.ownFault?'Yan waits outside for you after work.': 'After work you wait outside the theatre for her. When she sees you, she slows her step so you can catch up.';
+   return s.end===6?'The two of you slip into the wings to watch the last minute together.|'+text:bridge+'|'+text
  }
- return tour+'|'+text;
+ return text;
 }

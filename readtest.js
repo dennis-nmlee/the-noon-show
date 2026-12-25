@@ -112,10 +112,10 @@ const ReadTest=(()=>{
   open('First read',head(title)+
    '<p>'+(at===1?'The short test ends here. Continue the story for four more questions, including one after your ending. ':at===5?'Thank you for playing. ':'')+
    (any?'Only you choose whether to share these notes.':'Your answers will appear here as you play.')+'</p>'+
-   (any?'<textarea class="rt-transcript" readonly rows="9" aria-label="Playtest notes" spellcheck="false"></textarea>'+
+   (at===1?acts(go('Continue to chapter 2','close')):'')+(any?'<textarea class="rt-transcript" readonly rows="9" aria-label="Playtest notes" spellcheck="false"></textarea>'+
     '<div class="rt-export">'+btn('study:copy','Copy notes')+btn('study:download','Download .txt')+'</div>':'')+
    '<p class="rt-notice" role="status"></p>'+
-   acts(go(isHome?'Back to title':at===5?'View ending summary':'Continue story','close')+link('study:exit','Leave playtest')+link('study:clear','Erase playtest data')) );
+   acts((at===1?'':go(isHome?'Back to title':at===5?'View ending summary':'Continue story','close'))+link('study:exit','Leave playtest')+link('study:clear','Erase playtest data')) );
   if(any)panel.querySelector('.rt-transcript').value=transcript();
   if(localOnly||offline)notice('Saving is unavailable. Copy your notes before closing this tab.')
  }

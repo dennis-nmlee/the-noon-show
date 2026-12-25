@@ -104,3 +104,48 @@
 .pb .pb-bars::before {content:"";position:absolute;bottom:74.5%;left:0;right:0;border-bottom:1px dashed #132e30;opacity:.75}
 .pb .pb-screen .pb-lit {gap:3px}
 .pb .pb-cable .pb-pad::before {bottom:8px}
+/* Keep controls anchored when a clue, fare or answer changes. */
+.puzzling .copy{animation:none}
+.pb-hint{display:grid}
+.pb-hint span{grid-area:1/1}
+.pb-meter{font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.pb-meter .pb-row{gap:4px}
+.pb-meter .pb-fail{font-weight:600}
+.pb-reply{border-left:3px solid var(--jade);padding:8px 14px;color:#174942;background:#e3e9df;margin:12px 0}
+.pb [role=status]{font-variant-numeric:tabular-nums}
+.pb .pb-screen{outline:none}
+.pb .pb-screen.live .pb-pad{touch-action:none;transform:none}
+.pb .pb-screen.live .pb-next{color:var(--fog);opacity:1;background:transparent;border-color:transparent;font-size:14px;min-height:46px}
+.pb .pb-screen.frozen .pb-clock i{background:var(--jade)}
+.pb .pb-screen.frozen .pb-next{background:var(--jade)}
+.pb .pb-signal-note{text-align:center}
+.pb .phase{font-weight:600}
+.pb .pb-grid .pb-square small{font-variant-numeric:tabular-nums}
+.pb .pb-map .pb-pin button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.pb button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--jade),inset 0 0 0 3px #ffffff85}
+.pb .pb-clock i{will-change:transform}
+.pb .pb-sheet .pb-bars{margin:6px 0 4px}
+.pb .pb-bars::before{bottom:74.51%}
+.pb[data-game="deal"] .pb-grid button{min-height:57px}
+.pb[data-game="audit"] .pb-sheet p{margin:4px 0}
+.pb[data-game="audit"] .pb-grid{margin:7px 0 0}
+@media (orientation:portrait) and (max-width:669px){
+  .puzzling .page{padding-top:clamp(18px,3svh,32px);padding-bottom:max(env(safe-area-inset-bottom),15px)}
+  .pb .pb-sheet{padding:11px}
+  .pb .pb-grid{margin:9px 0}
+  .pb .pb-square{padding:8px 3px}
+  .pb .pb-fine{margin-bottom:5px}
+  .pb .pb-ledger{padding-block:5px}
+}
+@media (max-height:470px) and (orientation:landscape){
+ .pb .pb-screen{gap:3px}
+ .pb .pb-screen .pb-grid{margin:2px 0;gap:5px}
+ .pb button.pb-pad{height:46px;min-height:46px}
+ .pb .pb-screen .pb-next{min-height:44px}
+ .pb .pb-qty{margin:5px 0}
+}
+.printout{margin:14px 0 18px;font:500 .92rem/1.5 ui-monospace,monospace;letter-spacing:-.025em}
+.printout div{display:grid;grid-template-columns:6ch 1fr;gap:0 8px;background:#fffdf7;border-block:1px dashed #9e9f8f;padding:9px 12px}
+.printout div+div{margin-top:5px}
+.printout strong{color:var(--warm)}
+.printout span{grid-column:2}

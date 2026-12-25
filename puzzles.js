@@ -54,13 +54,13 @@
       splice:()=>triple(x.frame),
       audit:()=>triple(x.amount)
     };
-    const timer=()=>x.active===true&&typeof x.free==='boolean'&&int(x.hits,0,4)&&Number.isFinite(x.until);
+    const timer=()=>x.active===true&&typeof x.free==='boolean'&&int(x.hits,0,4)&&Number.isFinite(x.until)&&(x.left===undefined||(Number.isFinite(x.left)&&x.left>0&&x.left<=3000))&&(x.paused===undefined||typeof x.paused==="boolean");
     return (valid[id]||timer)()?saveCopy(x):{};
   }
 
   function mountPuzzle(host, id, options={}) {
     const {sound=()=>{}, done=()=>{}, save=()=>{}, relaxed=false} = options;
-    let s=restore(id,options.state), dead=false, raf=0, acting=false;
+    let answerReady=0,s=restore(id,options.state), dead=false, raf=0, acting=false;
     const root=document.createElement('div');
     root.className='pb';
     root.dataset.game=id;
@@ -75,6 +75,10 @@
       root.removeEventListener('click',onClick);
       root.removeEventListener('keydown',onKey);
       document.removeEventListener('visibilitychange',onVisible);
+      window.removeEventListener('pagehide',pause);
+      window.removeEventListener('blur',pause);
+      window.removeEventListener('orientationchange',pause);
+      document.removeEventListener('puzzlepause',pause);
     };
     function finish(pass, text) {
       if (dead) return;
@@ -101,22 +105,26 @@
       const target=e.target.closest('button[data-p]');
       if (!dead && !acting && target && !target.disabled && root.contains(target)) {
         const id=target.dataset.p;
+        // A double tap on an answer should not choose the next reply in the same position.
+        if((id.startsWith('say')||id==='submit')&&e.detail>0&&performance.now()<answerReady)return;
+        if(id.startsWith('say')&&e.detail>0)answerReady=performance.now()+240;
         press(id);
       }
     }
     function onKey(e) {
-      if (timed && s.active && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9]$/.test(e.key)) {
+      if (timed && s.active && !s.paused && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9]$/.test(e.key)) {
         e.preventDefault();
         press('tap'+(Number(e.key)-1));
       }
     }
-    function onVisible() { if (!document.hidden && timed && s.active) tick(); }
+    function onVisible() { if(document.hidden)pause(); }
     function press(key) {
       if (dead || acting) return;
       acting=true;
       try {
         const i=Number(key.match(/\d+$/)?.[0]||0);
-        if (timed && s.active && !s.free && Date.now()>=s.until) return expire();
+        if(timed && s.active && !s.free && !s.paused && !remaining())return expire();
+        if(timed&&s.paused&&key!=='start')return;
         if (!timed || !key.startsWith('tap') || activeTarget()===i) sound();
         play(key,i);
       } finally {acting=false;}
@@ -135,50 +143,97 @@
     };
     const timed=timeSheets[id];
     const activeTarget=()=>timed[2][s.hits];
-    function expire() { finish(false,timed[4]); }
-    function tick() {
+    const dialog=document.querySelector('#panel');
+    let deadline=0;
+    function expire(){finish(false,timed[4])}
+    // Save the remaining budget. Wall time spent behind a menu or off the page never counts.
+    function remaining(){return Math.min(3000,Math.max(0,deadline-performance.now()))}
+    function saveSignal(){
+      s.left=s.free?3000:remaining();
+      s.until=Date.now()+s.left;
+      save(saveCopy(s));
+    }
+    function pause(){
+      if(dead||!timed||!s.active||s.free||s.paused)return;
       cancelAnimationFrame(raf);
-      if (dead || !s.active || s.free) return;
-      const left=s.until-Date.now();
-      if (left<=0) return expire();
-      const bar=part('.pb-clock i');
-      if (bar) bar.style.transform='scaleX('+Math.min(1,left/3000)+')';
+      if(!remaining())return expire();
+      s.paused=true;
+      saveSignal();
+      paintSignal();
+    }
+    function tick(){
+      cancelAnimationFrame(raf);
+      if(dead||!s.active||s.paused||s.free)return;
+      if(document.hidden||dialog?.open)return pause();
+      const left=remaining();
+      if(!left)return expire();
+      part('.pb-clock i').style.transform='scaleX('+(left/3000)+')';
       raf=requestAnimationFrame(tick);
     }
-    function drawTimer() {
+    function paintSignal(){
+      const free=s.active?s.free:relaxed, live=s.active&&!s.paused;
+      const label=part('[data-p="start"]'),grid=part('.pb-screen');
+      grid.classList.toggle('live',live);
+      grid.classList.toggle('frozen',!!s.paused);
+      part('.count').textContent=s.hits+' / 5 taps';
+      part('.phase').textContent=free?'Untimed':s.paused?'Paused · '+(Math.ceil(s.left/100)/10).toFixed(1)+' s':live?'Live':'3 seconds';
+      part('.pb-clock i').style.transform='scaleX('+((free||!s.active)?1:s.left/3000)+')';
+      root.querySelectorAll('.pb-pad').forEach((el,i)=>{
+        const hit=timed[2].slice(0,s.hits).includes(i);
+        const lit=live&&activeTarget()===i;
+        const mode=lit?'lit':hit?'done':'idle';
+        el.disabled=!live;
+        if(el.dataset.state===mode)return;
+        el.dataset.state=mode;
+        el.className='pb-pad '+(lit?'pb-lit':hit?'pb-done':'');
+        el.setAttribute('aria-label','Pad '+(i+1)+(lit?', tap now':hit?', held':''));
+        el.innerHTML=lit?'<b>✦</b><small>'+(i+1)+'</small>':hit?'✓':String(i+1)
+      });
+      label.textContent=s.paused?'Resume':live?'Follow the star':free?'Begin untimed':'Begin · 3 seconds';
+      label.disabled=live;
+      part('.pb-signal-note').textContent=s.paused?'Your taps are saved. Resume when you’re ready.':live?'Pad '+(activeTarget()+1)+' is lit.':'Tap the star or press the matching number key.';
+    }
+    function drawTimer(){
       addDefault({hits:0,active:false});
       const free=s.active?s.free:relaxed;
-      const active=s.active;
-      render(board(timed[0],timed[1]+' Tap the lit square <b>✦</b> each time it moves. '+(free?'Make five taps at your own pace.':'You have <b>three seconds for all five taps</b>.'),
+      if(s.active&&!free){
+        // Resuming a prior build with an absolute deadline keeps any time left on that attempt.
+        if(!Number.isFinite(s.left))s.left=Math.max(0,Math.min(3000,s.until-Date.now()));
+        if(s.left<=0)return expire();
+        s.paused=true;
+      }
+      render(board(timed[0],timed[1]+' '+(free?'Follow the star five times at your own pace.':'Tap the star <b>five times in three seconds</b>. It moves after each hit.'),
         '<div class="pb-screen pb-'+id+'" tabindex="-1">'+
-        row('<b aria-live="polite">'+s.hits+' / 5 taps</b>','<span class="pb-note">'+(free?'Untimed':active?'Live · 3s':'One try · 3s')+'</span>')+
+        row('<b class="count"></b>','<span class="phase pb-note"></span>')+
         '<div class="pb-clock" aria-hidden="true"><i></i></div>'+
-        grid(3,ary(9,i=>{
-          const hit=timed[2].slice(0,s.hits).includes(i);
-          const lit=active && activeTarget()===i;
-          return btn('tap'+i,lit?'<b>✦</b><small>'+(i+1)+'</small>':hit?'✓':String(i+1),'pb-pad '+(lit?'pb-lit':hit?'pb-done':''),!active,null,
-            'Pad '+(i+1)+(lit?', tap now':hit?', held':''));
-        }))+
-        btn('start',active?'Follow the star':free?'Begin untimed':'Begin · 3 seconds','pb-next',active)+
-        '</div>'+msg(active?'Pad '+(activeTarget()+1)+' is lit.':'Keys 1–9 also work, left to right from the top.')));
-      if (active) {
-        part('.pb-screen')?.focus({preventScroll:true});
-        tick();
+        grid(3,ary(9,i=>btn('tap'+i,String(i+1),'pb-pad',true)))+
+        btn('start','Begin','pb-next')+'</div><div role="status" class="pb-note pb-signal-note"></div>'+
+        (!s.active?grid(1,btn('pace',free?'Use the three-second timer':'Play without a timer','pb-rest')):'')));
+      paintSignal();
+    }
+    function playTimer(k,i){
+      if(k==='pace'&&!s.active){
+        options.changePace?.();
+        return;
+      }
+      if(k==='start'&&(!s.active||s.paused)){
+        if(document.hidden||dialog?.open)return;
+        if(!s.active){s.free=!!relaxed;s.left=3000}
+        s.paused=false;s.active=true;
+        const pace=part('[data-p="pace"]');
+        if(pace)pace.style.visibility='hidden';
+        paintSignal();
+        const screen=part('.pb-screen');
+        screen.focus({preventScroll:true});
+        const rect=screen.getBoundingClientRect();
+        if(rect.top<0||rect.bottom>innerHeight)screen.scrollIntoView({block:'center',behavior:'instant'});
+        deadline=performance.now()+s.left;
+        saveSignal();tick();
+      }else if(k.startsWith('tap')&&s.active&&!s.paused&&i===activeTarget()){
+        if(++s.hits===5)return finish(true,timed[3]);
+        saveSignal();paintSignal();
       }
     }
-    function playTimer(k,i) {
-      if (k==='start' && !s.active) {
-        s.active=true;
-        s.free=!!relaxed;
-        s.until=Date.now()+3000;
-        commit();
-        part('.pb-screen')?.scrollIntoView({block:'center',behavior:'instant'});
-      } else if (k.startsWith('tap') && s.active && i===activeTarget()) {
-        if (++s.hits===5) return finish(true,timed[3]);
-        commit();
-      }
-    }
-
     function docket() {
       addDefault({doc:0,read:[0],q:-1,answer:-1});
       const docs=[
@@ -218,14 +273,14 @@
     ];
     function brine() {
       addDefault({order:[]});
-      render(board('Ready by 11:16?','Wing filled four racks of five blocks on Saturday. Tap them in the order they were ready on Sunday, <b>earliest first</b>.',
+      render(board('Ready by 11:16?','Wing filled four rows of five blocks on Saturday. Tap them in the order they were ready on Sunday, <b>earliest first</b>.',
         note('Add the freezing time to each start time. If the pump stopped, add the delay too.')+
         grid(2,copy(racks,([code,time,span,delay],i)=>{
           const pos=s.order.indexOf(i);
-          return btn('rack'+i,stack('Rack '+code+(pos>=0?' · №'+(pos+1):''),time+' + '+span+'<br>'+(delay==='—'?'No stop':'Stop '+delay)),'pb-square',false,pos>=0);
+          return btn('rack'+i,stack('Row '+code+(pos>=0?' · №'+(pos+1):''),time+' + '+span+'<br>'+(delay==='—'?'No stop':'Stop '+delay)),'pb-square',false,pos>=0);
         }))+
         paper(row(fine('Lift order'),large(ary(4,i=>alphabet[s.order[i]]||'·').split('').join('  ')))+
-          msg(s.order.length?'Tap a selected rack to remove it.':'The crane lifts one rack at a time.'))+
+          msg(s.order.length?'Tap a selected row to remove it.':'The crane lifts one row at a time.'))+
         next('Check the times',s.order.length!==4)+rest('Start over')));
     }
     function playBrine(k,i) {
@@ -301,7 +356,10 @@
       else if (k==='undo') {s.hand=s.history.pop();s.taken--;}
       else {s.history.push(s.hand.slice());s.hand[i]=wall[s.taken++];s.hand.sort((a,b)=>a-b);}
       commit();
-      if (k==='guide' && s.guide) part('.pb-examples')?.parentNode.scrollIntoView({block:'nearest'});
+      if(k==='guide'){
+        if(s.guide)part('.pb-examples')?.parentNode.scrollIntoView({block:'nearest'});
+        else part('.pb-mah')?.scrollIntoView({block:'nearest'});
+      }
     }
 
     function unit() {
@@ -311,9 +369,9 @@
         'Paz gets direct morning sun at his desk. Only the two windows on the east side face the sunrise.',
         'He has to stop recording every time the freight hoist moves past his window. It runs between units B and C.'
       ];
-      render(board('Where does Paz work?','Use the three clues to find his studio. Choose a unit, then ring the intercom.',
+      render(board('Where does Paz work?','Check all three clues. Pick a window, then ring the intercom.',
         choices(['Garden','Sunlight','Hoist'],s.clue,'clue',3)+
-        paper(hints[s.clue])+
+        '<div class="pb-sheet pb-hint" role="status">'+copy(hints,(v,i)=>'<span '+(i===s.clue?'':'aria-hidden="true" style="visibility:hidden"')+'>'+v+'</span>')+'</div>'+
         row(fine('← West'),fine('East →'))+
         grid(4,ary(16,i=>btn('flat'+i,flat(i),'pb-window'+(i%4>=2?' pb-east':''),false,s.unit===i)))+
         next(s.unit<0?'Ring the studio':'Ring '+flat(s.unit),s.unit===-1)));
@@ -347,18 +405,21 @@
     }
     function route() {
       addDefault({steps:[-1,-1,-1]});
-      const r=itinerary();
+      const r=itinerary(),count=s.steps.filter(n=>n>=0).length;
+      const issue=r.tight?'Leave two minutes at each change.':r.late?'The clerk closes the file at 11:00.':r.cost>18?'Over budget by HK$'+(r.cost-18)+'.':count===3?'Both transfers fit.':count+' of 3 trips chosen';
       render(board('Get the disc to Yan','Choose one trip in each row. Paz’s sealed recording must reach Central <b>before 11:00</b>. Allow two minutes or more between trips. Your limit is <b>HK$18</b>.',
         copy(legs,([name,cars],i)=>fine((i+1)+' · '+name)+
           grid(3,copy(cars,([start,end,price],j)=>btn('leg'+(3*i+j),stack(hhmm(600+start),'↓ '+hhmm(600+end)+'<br>HK$'+price),'pb-square',false,s.steps[i]===j))))+
-        paper(msg('Fare HK$'+r.cost+' of 18'+(s.steps[2]>=0?' · Arrival '+hhmm(600+legs[2][1][s.steps[2]][1]):'')))+
+        '<div class="pb-sheet pb-meter" role="status">'+
+          row('<b>HK$'+r.cost+' / 18</b>',s.steps[2]>=0?'Arrive '+hhmm(600+legs[2][1][s.steps[2]][1]):'Before 11:00')+
+          '<div class="'+(r.tight||r.late||r.cost>18?'pb-fail':'pb-good')+'">'+issue+'</div></div>'+
         next('Send the disc',s.steps.includes(-1))));
     }
     function playRoute(k,i) {
       if (k==='submit') {
         const r=itinerary();
-        if (r.tight) return finish(false,'A transfer leaves less than two minutes to move the disc. You and Yan will have to make do with a phone copy. Some quiet sounds are lost.');
-        if (r.late) return finish(false,'The disc would reach Central at 11:01, after your appointment starts. Paz sends a phone copy that loses some of the quieter sounds.');
+        if (r.tight) return finish(false,'There isn’t time to check the seal at one of the piers. The clerk can’t accept the disc. You and Yan will have to make do with a phone copy. Some quiet sounds are lost.');
+        if (r.late) return finish(false,'The disc would reach Central at 11:01. The clerk seals the file at eleven sharp. Paz sends a phone copy that loses some of the quieter sounds.');
         if (r.cost>18) return finish(false,'That route costs HK$'+r.cost+'. The office only allows HK$18. Paz sends a phone copy that loses some of the quieter sounds.');
         return finish(true,'The fare is HK$17. With two minutes for each transfer, the sealed recording is due at 10:53. You can play Yan the full recording before the hearing.');
       }
@@ -368,15 +429,15 @@
 
     const talks=[
       ['I can tell you what I saw, Kit. Where will my words end up?',[
-        ['“I’ll use your statement to speak for everyone in the room.”','You’ll have to ask them yourself.'],
+        ['“If you sign, I can treat this as the crew’s account.”','You’ll have to ask them yourself.'],
         ['“You can read my notes and choose what goes in the report.”','All right, let me see what you’ve written.'],
         ['“I can leave your name off the report.”','Use my name. Just ask me first.']]],
       ['If the insurer asks for the private dressing room tape, what do you send?',[
         ['“Only the parts each person agrees to share. You keep the original.”','Good. I can ask them today.'],
         ['“I can send the entire recording on the private line.”','Who’s listening at the other end?'],
-        ['“I’ll cut out the names and send the rest.”','Kit, you’d know my voice anywhere.']]],
+        ['“I can take the names out first.”','Kit, you’d know my voice anywhere.']]],
       ['What if someone needs the money but doesn’t want a public credit?',[
-        ['“We’ll hold their pay until they agree.”','Some of them have rent due tomorrow.'],
+        ['“I’ll wait until they decide about the credit before I put the claim in.”','Some of them have rent due tomorrow.'],
         ['“We’ll list them by their initials.”','Anyone with a crew list could work that out.'],
         ['“They can prove their hours in private and still get paid.”','Write that down exactly as you said it.']]]
     ];
@@ -385,7 +446,8 @@
       const q=s.said.length, last=q?talks[q-1][1][s.said[q-1]][1]:'';
       render(board('Will Yan sign?','Yan wants control over her statement and protection for the crew. Answer her three questions before you ask her to sign.',
         fine('Yan So · '+Math.min(3,q+1)+' / 3')+
-        quote((last?last+' ':'')+(q<3?talks[q][0]:''))+
+        (last?'<div class="pb-reply" role="status">'+last+'</div>':'')+
+        (q<3?quote(talks[q][0]):'')+
         (q<3?grid(1,copy(talks[q][1],([text],i)=>btn('say'+i,wide(text)))):next('Ask Yan to sign'))));
     }
     function playDeal(k,i) {
@@ -415,12 +477,14 @@
     function market() {
       addDefault({picks:[]});
       const {price,stress,series}=mark();
-      render(board('Time for the crew','Test how high Cold Front shares could go in Nisha’s simulation. Pick <b>three forecasts</b> to reach <b>HK$11.50 or more</b>. The insurer allows up to HK$7 million of extra risk.',
-        paper(fine('Hong Kong · Simulation only')+
+      render(board('Time for the crew','Pick <b>three forecasts</b>. Reach <b>HK$11.50</b> or more and keep risk at or below <b>HK$7m</b>. Nisha holds a million shares. Cancellation drops each one to HK$6.',
+        paper(fine('Cold Front · Simulation only')+
           row(large(hk(price)),'<strong class="'+(stress>7?'pb-fail':'pb-good')+'">$'+stress+'m / $7m risk</strong>')+
           '<div class="pb-bars" role="img" aria-label="Simulated prices '+series.map(hk).join(', ')+'">'+
           copy(series,v=>'<i style="height:'+Math.max(1,(v-770)/5.1)+'%"></i>')+'</div>'+
-          msg('Start $8.20 · '+s.picks.length+' of 3 selected. Tap again to remove.'))+
+          '<div class="pb-meter" role="status">'+
+          row('<span>Loss if cancelled</span>','<b>HK$'+((price-600)/100).toFixed(2)+'m</b>')+
+          '<span class="'+(stress>7?'pb-fail':'pb-note')+'">'+(stress>7?'Over the risk limit. Swap a forecast.':s.picks.length+' of 3 chosen. Tap again to remove.')+'</span></div>')+
         grid(2,copy(forecasts,([name,move,risk],i)=>btn('assume'+i,'<span>'+name+'<br><small>+$'+(move/100).toFixed(2)+' · $'+risk+'m risk</small></span>','',
           s.picks.length===3&&!s.picks.includes(i),s.picks.includes(i))))+
         next('Submit the forecast',s.picks.length!==3)+rest('Decline the exercise','decline')));
@@ -429,7 +493,7 @@
       if (k==='decline') return finish(false,'You leave without submitting a forecast. The crew keep their usual speaking time at the hearing.');
       if (k==='submit') {
         const {price,stress}=mark();
-        if (stress>7) return finish(false,'Your forecast puts HK$'+stress+' million at risk. The insurer’s limit is HK$7 million, so the crew get no extra time at the hearing.');
+        if (stress>7) return finish(false,'Your forecast puts HK$'+stress+' million at risk. The fund’s limit is HK$7 million, so the crew get no extra time at the hearing.');
         if (price<1150) return finish(false,'Your forecast reaches '+hk(price)+'. The fund needed at least HK$11.50 to ask for extra speaking time for the crew.');
         return finish(true,'The model reaches '+hk(price)+' with HK$'+stress+' million at risk. Nisha can give the crew her fund’s speaking time at the hearing. The 16:00 deadline still stands.');
       }
@@ -479,7 +543,7 @@
     }
     function playBell(k) {
       if (k==='felt') {s.felt=true;commit();return;}
-      return finish(k==='ring',k==='ring'?'The five little lamps go out. You hear a voice just like yours through the speaker. “Second House Mutual, Kit Lau speaking.” You’ve just rung your office in the other Hong Kong.':
+      return finish(k==='ring',k==='ring'?'The five little lamps go out. You hear a voice just like yours through the speaker. “Second House Mutual, Kit Lau speaking.” You can ask him to speak on air.':
         'All five lamps stay on. There’s a phone on the wall. You can ask Yan yourself about the night you sent flowers to the theatre.');
     }
 
@@ -515,7 +579,7 @@
       render(board('Find noon on three clocks','Each recorder’s clock was wrong by a few minutes. All three recorded a time signal at <b>11:45</b>. Choose the time each clock showed at the noon line test, 15 minutes later.',
         copy(reels,([name,offset,frames],i)=>paper(
           row('<b>'+name+'</b>','<small>Signal at '+hhmm(705+offset)+'</small>')+
-          grid(3,copy(frames,(t,j)=>btn('frame'+(3*i+j),hhmm(t),'',false,s.frame[i]===j)))))+
+          grid(3,copy(frames,(t,j)=>btn('frame'+(3*i+j),hhmm(t),'',false,s.frame[i]===j,name+' · '+hhmm(t))))))+
         next('Play the recordings together',s.frame.includes(-1))));
     }
     function playSplice(k,i) {
@@ -530,17 +594,17 @@
 
     const packet=[
       ['A · Two workers', 'Our producer paid each worker HK$480 for the live applause.', 0],
-      ['B · Three workers', 'Three namesakes in the other Hong Kong were paid. Our three workers received nothing.',1440],
+      ['B · Three workers', 'Their doubles were paid in the other city. These three received nothing.',1440],
       ['C · One worker', 'She received HK$180 in advance for applause and HK$300 for running the cooler.',300]
     ];
     const amounts=[[0,480,960],[0,960,1440],[180,300,480]];
     function audit() {
       addDefault({amount:[-1,-1,-1]});
       const sum=s.amount.reduce((total,j,i)=>total+(j<0?0:amounts[i][j]),0);
-      render(board('What does the producer owe?','Check six of the 63 workers. Each earned <b>HK$480</b> for live applause. Choose the <b>total still owed to each group</b>. Deduct only money paid to those workers for that job.',
+      render(board('What does the producer owe?','Each earned <b>HK$480</b> for applause. What is each group still owed? Count only money they received here for that job.',
         copy(packet,([title,detail],i)=>paper(fine(title)+para(detail)+
-          grid(3,copy(amounts[i],(v,j)=>btn('pay'+(3*i+j),'$'+nfmt(v),'',false,s.amount[i]===j)))))+
-        msg('Still owed · HK$'+nfmt(sum))+
+          grid(3,copy(amounts[i],(v,j)=>btn('pay'+(3*i+j),'$'+nfmt(v),'',false,s.amount[i]===j,title+' · HK$'+nfmt(v))))))+
+        msg(s.amount.includes(-1)?s.amount.filter(n=>n!==-1).length+' of 3 groups checked · HK$'+nfmt(sum)+' so far':'Still owed · HK$'+nfmt(sum))+
         next('Submit the six pay records',s.amount.includes(-1))));
     }
     function playAudit(k,i) {
@@ -561,7 +625,13 @@
     })[id];
     root.addEventListener('click',onClick);
     root.addEventListener('keydown',onKey);
-    if (timed) document.addEventListener('visibilitychange',onVisible);
+    if(timed){
+      document.addEventListener('visibilitychange',onVisible);
+      window.addEventListener('pagehide',pause);
+      window.addEventListener('blur',pause);
+      window.addEventListener('orientationchange',pause);
+      document.addEventListener('puzzlepause',pause);
+    }
     draw();
     return clean;
   }

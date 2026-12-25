@@ -100,6 +100,12 @@ const go=(label,action='next')=>btn(action,label,'btn primary');
 const tool=(k,svg,title)=>btn(k,icon(svg),'','aria-label="'+title+'" title="'+title+'"');
 const strip=(a)=>'<div class="strip">'+a.map(n=>pic(n)).join('')+'</div>';
 const title=(t)=>'<h1 tabindex="-1">'+esc(t)+'</h1>';
+function paySlips(t){
+ const [intro,...rest]=t.split('|');
+ return copy(intro)+'<div class="printout" role="group" aria-label="One stagehand’s bookings on Sunday">'+
+   '<div><time>11:45</time><strong>Shift 7041</strong><span>Stage crew · Cancelled</span></div>'+
+   '<div><time>12:17</time><strong>Shift 7041</strong><span>Live sound · HK$480</span></div></div>'+copy(rest.join('|'))
+}
 const copy=(t)=>'<div class="storytext">'+paragraphs(t)+'</div>';
 const acts=(s)=>'<div class="actions">'+s+'</div>';
 const link=(a,s)=>btn(a,s,'link');
@@ -135,9 +141,9 @@ function home(){
  '<div class="foot">'+btn('toggle:sound',icon(opts.sound?'sound':'muted')+'Sound '+(opts.sound?'on':'off'),'')+
  btn('guide','How to play','')+tool('album','music','Soundtrack')+tool('menu','gear','Settings and credits')+'</div></div></div></div>';
 }
-// One full-size surface per scene. Release the decoded bitmap as soon as it has been painted.
+// One full-size surface per scene. Decode from the original URL so a rapid page turn cannot leave a stale blob URL in WebKit.
 // Local copies and browsers without bitmap decoding keep the native image path.
-const useSurface=/^https?:$/.test(location.protocol)&&typeof createImageBitmap==='function'&&typeof AbortController==='function';
+const useSurface=/^https?:$/.test(location.protocol)&&typeof Image.prototype.decode==='function'&&typeof AbortController==='function';
 let frameRequest=null,sceneNumber=0;
 function releaseScene(){
  frameRequest?.abort();frameRequest=null;
@@ -166,10 +172,10 @@ function paintScene(n){
  surface.ready=(async()=>{
   let bmp;
   try{
-    const file=await fetch(path(n),{signal});
-    if(!file.ok)throw Error('scene');
-    const data=await file.blob();if(signal.aborted)return;
-    bmp=await createImageBitmap(data);
+    bmp=new Image();bmp.decoding='async';bmp.src=path(n);
+    const cancel=()=>bmp.removeAttribute('src');
+    signal.addEventListener('abort',cancel,{once:true});
+    try{await bmp.decode()}finally{signal.removeEventListener('abort',cancel)}
     if(signal.aborted||!surface.isConnected)return;
     surface.width=bmp.width;surface.height=bmp.height;
     const brush=surface.getContext('2d',{alpha:false});
@@ -178,7 +184,7 @@ function paintScene(n){
     surface.getAnimations?.().forEach(a=>{a.cancel();a.play()})
   }catch{
    if(!signal.aborted&&surface.isConnected)surface.outerHTML=pic(n,'',plates[n])
-  }finally{bmp?.close?.()}
+  }finally{bmp=null}
  })()
 }
 
@@ -213,35 +219,36 @@ function scene(){
  let {c,p,mode,flags:f,build:b,pick}=S,chapter=story[c],[label,prose,meta={}]=getPage(),n=scenePicture(c,p,f);
  let content='',heading=openingNum(c,p),where=chapter.place,time=chapter.time,foot='Chapter '+pad(c+1)+'   /   15',chapterProgress=(c*9+p+1)/135*100;
  const act=body=>acts(body);
+ if(c===14)time=['15:45','15:46','15:48','15:50','15:52','15:54','15:56','15:58','15:59'][p];
  if(mode==='challenge')return frame(n,'<div id="puzzle"></div>',where,time,heading,chapterProgress,label,'puzzling');
  if(mode==='read'){
    const choice=meta.choices;
    let commands=choice?choice.map(([text],i)=>btn('pick:'+i,'<span class="no">'+(i?'B':'A')+'</span>'+esc(text),'btn option')).join(''):
    meta.game?go(verbs[c],'game'):go(p<8?'Continue':c===14?'Consider the ruling':builds.includes(c)?'Take the call from the pier':'Next · '+story[c+1].place);
    if(p===8)commands+=link('note:'+c,'Field note · '+chapter.note[0]);
-   content=title(label)+(Number.isInteger(meta.who)?person(meta.who):'')+copy(phrase(prose,f))+act(commands)+storyLinks(c,p)
+   content=title(label)+(Number.isInteger(meta.who)?person(meta.who):'')+(c===14&&p===4?paySlips:copy)(phrase(prose,f)+(c===14&&p===0&&b[1]>=2&&(!f.cable||!f.splice)?'|'+(!f.cable?'The technician at the pier has the other Kit’s statement on her second recorder. It fills in the words you missed. The auditors will still need the original call.':'The technician sends up a strip of paper. She’s checked the time signals on both recorders. The two clicks line up, with the broadcast a fraction behind.') :''))+act(commands)+storyLinks(c,p)
  }else if(mode==='after'){
    let row=meta.choices[pick];n=branches[c]+pick;heading='Your decision';label=row[0];
    content=title(label)+person(row[3])+copy(phrase(row[2],f))+act(go('Continue')+(p===8?link('note:'+c,'Read field note'):''));
  }else if(mode==='result'){
    n=resultPicture(c,f);heading=f[games[c]]?'Evidence confirmed':'What you still know';content=title(label)+copy(S.msg)+act(go('Continue'))+storyLinks(c,p)
  }else if(mode==='fit'){
-   n=255;where='Ferry pier · Before opening';heading='Pier office · '+['Morning','Midday','Afternoon'][builds.indexOf(c)];
+   n=255;where='Pier · Morning photo';heading='Pier office · '+['Morning','Midday','Afternoon'][builds.indexOf(c)];
    label='Help the crew';
-   content=title(label)+'<p>Claude sends a picture of the three booths before work began. His team has time for one job. Tell him which service the crew need most. You can check the evidence first.</p>'+act(stations.map(([name,about,...steps],i)=>btn('build:'+i,pic(roomImg(i,b[i]+1))+'<span>'+(b[i]?'Improve ':'Open ')+name.toLowerCase()+'<small>'+(b[i]?steps[b[i]]:about)+'</small></span>','btn tile')).join('')+link('evidence','Check your evidence'));
+   content=title(label)+'<p>Claude sends a picture of the three booths before work began. His team has time for one job. Tell him which service the crew need most. Check your evidence if you’re unsure.</p>'+act(stations.map(([name,about,...steps],i)=>btn('build:'+i,pic(roomImg(i,b[i]+1))+'<span>'+(b[i]?'Improve ':'Open ')+name.toLowerCase()+'<small>'+(b[i]?steps[b[i]]:about)+'</small></span>','btn tile')).join('')+link('evidence','Check your evidence'));
  }else if(mode==='built'){
    n=roomImg(pick,b[pick]);if(b[pick]===3&&pick>0)time='This evening';where='The ferry bays';heading='Pier office · '+['','Open','Expanded','Independent'][b[pick]];label=stations[pick][0];
    content=title(label)+copy(stations[pick][1+b[pick]])+act(go('Next · '+story[c+1].place)+link('pier','Visit the pier office'))
  }else if(mode==='rule'){
    n=143;time='15:59';where='Hung Hom';heading='The last minute';label='Who speaks for the crew?';
-   content=title(label)+copy('The producer owes the crew for Sunday’s applause. At four the buyer will release his last payment unless the committee intervenes. Your report can persuade them to hold money back, but you can’t order him to pay.|Choose a proposal to see how your evidence affects it. You can still change your mind. The video stays sealed.')+
+   content=title(label)+copy('The producer still owes money for Sunday’s applause. At four the TV station will pay him unless the committee intervenes. Your report can persuade them to hold money back, but you can’t order him to pay.|Choose a proposal to see how your evidence affects it. You can still change your mind. The video stays sealed.')+
     act(rulings.map((r,i)=>btn('preview:'+i,pic(i+168)+esc(r[0]),'btn tile')).join('')+link('record','Review your evidence'))
  }else if(mode==='ending'){
    let e=endings[S.end];n=(24+S.ep)*9+S.end;where='Hong Kong';time=S.ep===0?'16:00':'Later';heading='Final scene   /   '+(S.ep+1)+' of 4';label=e[0];foot='The decision   /   '+rulings[Math.floor(S.end/3)][0];
    content=title(label)+copy(finalScene(S,e[1+S.ep]))+(S.ep===3?'<aside class="details decision-note"><b>What your choice changed</b>'+paragraphs(endingWhy(S))+'</aside>':'')+act(go(S.ep===3?'Curtain call':'Continue','ep'))
  }else if(mode==='closed'){
    n=(27*9+S.end);heading='Curtain call';time='Later';where='Hong Kong';label=endings[S.end][0];
-   content=title(label)+copy('You chose to '+['publish your findings','negotiate in private','ask for another broadcast'][Math.floor(S.end/3)]+'. '+['The producer paid all 63. The committee reopened twelve years of shows.','The producer paid all 63 for Sunday. No earlier shows were reopened.','Each worker now has to file a claim alone.','All 63 were paid by closing time. They share a single credit.','After six weeks all 63 received their wages. The credits never changed.','The staff made a loan. Sunday’s wages are still in dispute.','All 63 were paid for both performances.','The tram show paid a new fee. Sunday’s debt is still open.','Only the archive was paid for the repeat. Sunday’s claim remains open.'][S.end])+'<div class="storytext"><p class="small">'+gallery.length+' of nine endings seen. Your casebook keeps each ending you uncover.</p></div>'+act(
+   content=title(label)+copy('You chose to '+['publish your findings','negotiate in private','ask for another broadcast'][Math.floor(S.end/3)]+'. '+['All 63 have their full pay. The committee reopened twelve years of shows.','Everyone has their full Sunday pay. No earlier shows were reopened.','Each worker now has to file a claim alone.','All 63 were paid by closing time. They share a single credit.','After six weeks all 63 received their wages. The credits never changed.','The staff made a loan. Sunday’s wages are still in dispute.','All 63 were paid for both performances.','The tram show paid a new fee. Sunday’s debt is still open.','Only the archive was paid for the repeat. Sunday’s claim remains open.'][S.end])+'<div class="storytext"><p class="small">'+gallery.length+' of nine endings seen. Your casebook keeps each ending you uncover.</p></div>'+act(
     go('What shaped this ending?','outcome')+btn('retry','Reconsider the ruling')+btn('chapters','Replay from a chapter')+link('archives','Visit the reading room')+link('home','Return to title'))
  }
  return frame(n,mark(heading)+content,where,time,foot,chapterProgress,label,mode==='read'&&c===0&&p===0?'opening':'')
@@ -258,13 +265,13 @@ function render(){
  runReel();
  if(!isHome&&S.mode==='challenge'){
    const id=games[S.c];
-   const dispose=mountPuzzle($('#puzzle'),id,{state:S.task,relaxed:opts.relaxed,sound:()=>cue('click'),save:t=>{S.task=t;save()},done:(pass,msg)=>{
+   const dispose=mountPuzzle($('#puzzle'),id,{state:S.task,relaxed:opts.relaxed,changePace:()=>toggle('relaxed'),sound:()=>cue('click'),save:t=>{S.task=t;save()},done:(pass,msg)=>{
      if(panel.open)panel.close();S.flags[id]=pass;S.log[S.c]=msg;S.msg=msg;S.mode='result';S.task={};save();cue(id==='bell'&&pass?'bell':pass?'high':'click');render()
    }});
    if(S.mode==='challenge')cleanup=dispose;else dispose()
  }
  window.scrollTo(0,0);
- if(!isHome&&S.mode==='challenge'&&S.task?.active)document.querySelector('.pb-screen .pb-grid')?.scrollIntoView({block:'center',behavior:'instant'});
+ if(!isHome&&S.mode==='challenge'&&S.task?.active)document.querySelector('.pb-screen')?.scrollIntoView({block:'center',behavior:'instant'});
  ReadTest.check();
  if(!panel.open)app.querySelector('h1,h2')?.focus({preventScroll:true});atmosphere();
  if(!isHome&&useSurface&&S.mode==='read'&&S.p<8&&S.p!==4&&!navigator.connection?.saveData){
@@ -273,6 +280,7 @@ function render(){
  }
 }
 function show(title,body,light=false){
+ if(!panel.open)document.dispatchEvent(new Event('puzzlepause'));
  if(!panel.open)focusBefore=document.activeElement;
  panel.className=light?'lightbox':'';
  panel.innerHTML='<div class="dialogbar"><span class="mark" id="panelTitle">'+esc(title)+'</span>'+tool('close','close','Close')+'</div>'+(light?body:'<div class="dialogbody">'+body+'</div>');
@@ -297,7 +305,7 @@ function menu(){
  let inClock=!isHome&&S.mode==='challenge'&&S.task?.active;
  show('The Noon Show',head('Settings')+ReadTest.menu()+
  option('sound','Sound','Master switch for music, city and effects')+Score.controls()+
- (inClock?'<p class="details">The current signal is live. Timer changes are available after this attempt.</p>':option('relaxed','Untimed signals','Keep the five targets and remove the three-second deadline'))+
+ (inClock?'<p class="details">Your taps are saved. You can change the timer for the next signal.</p>':option('relaxed','Untimed signals','Keep the five targets and remove the three-second deadline'))+
  option('large','Larger text','Enlarge story and puzzle prose')+
  option('still','Reduced motion','Use still cuts between scenes')+
  line('guide','How to play')+
@@ -310,10 +318,10 @@ function receipt(){
  return [
  ['Wages',r.paper?'Your records show how to check each person’s outstanding pay.':'A clerk still needs to verify the payroll.'],
  ['Recording',r.sound?'Independent evidence backs the timing and source of the applause.':'The committee needs another way to confirm where the sound came from.'],
- ['Who hired them',r.consent?'You can document who authorised the job.':'You still need someone to confirm the producer’s order.'],
+ ['Who was there',r.consent?'An independent record links the crew list to Room 204.':'You have the order but no second check of the names in Room 204.'],
  ['Ice delivery',r.delivery?'You can trace the ice from the plant to the stadium.':'Part of the delivery still needs an independent check.'],
- ['The three live records',r.chain?'The loading replay, call and camera record are intact. A wider review also needs a joint report.':'At least one of the loading record, call or video has gaps. The committee won’t use this case to reopen earlier shows.'],
- ['Other shows',r.review?'Your request to check twelve years of earlier cases can be heard.':'The committee needs a formal request and a way to hear older cases.'],
+ ['The original records',r.chain?'You saved the loading replay, the call and five frames of video.':'At least one of the loading record, call or video has gaps. A wider review requires all three originals.'],
+ ['Earlier shows',S.mode==='closed'?(S.end===0?'The committee reopened twelve years of files.':!S.flags.selfReport?'Your report covered Sunday alone.':S.end>=3?'You requested a review, but your final proposal left earlier cases closed.':'The public ruling didn’t reopen the old files.'):!S.flags.selfReport?'You asked for a ruling on Sunday alone.':!r.review?'Your review request needs your signature on the forecast, extra hearing time or a third wage clerk.':decide(0,S.flags,S.build)===0?'Only a public ruling can open the twelve-year review. You have the records and signatures it needs.':'You have time to ask, but the review still needs a complete file and a joint report.'],
  ['A witness for a new show',r.witness?'You have a witness and the video to back their account.':'You’re missing a witness or the full recording needed to support a live broadcast.']
  ].map(([t,d])=>'<div class="details"><b>'+t+'</b><p>'+d+'</p></div>').join('')
 }
@@ -365,7 +373,7 @@ function action(a){
  case 'recap':recap();return;
  case 'guide':
  show('How to play',pic(8,'wide','The ice delivery')+head('Who should pay the crew?')+
- '<p>You’re Kit Lau, an insurance investigator. A flood cancelled a concert at Hung Hom. By 4 pm, find out what 63 people did after the cancellation and who owes them money. The office needs your help with a tonne of ice that arrived after the show was cancelled. Only the three signal games have a real timer.</p><h3>Follow the evidence</h3><p>Read, ask questions and make your own decisions. A mistake changes the evidence you can rely on. You can keep investigating even if you get a puzzle wrong. Choose what to build at the pier to make up for missing evidence.</p><h3>Three brief signals</h3><p>After you start each signal, touch the five lit squares in succession within three seconds total. Use the number keys 1–9 from top left, or switch to untimed signals in Settings. The other games have no deadline.</p><h3>Come back at any time</h3><p>Tap Story so far for a recap. Previous scene lets you reread without changing a decision. The book holds your evidence, portraits and chapter replays. Tap an illustration to enlarge it. In Settings, open Soundtrack to hear the music on its own. Progress saves in this browser. Clearing site data or using a different browser separates your saves.</p>'+acts(btn('menu','Settings')+go('Back','close')));return;
+ '<p>You’re Kit Lau, an insurance investigator. A flood cancelled a concert at Hung Hom. By 4 pm, find out what 63 people did after the cancellation and who owes them money. The office needs your help with a tonne of ice that arrived after the show was cancelled. Only the three signal games have a real timer.</p><h3>Follow the evidence</h3><p>Read, ask questions and make your own decisions. A mistake changes the evidence you can rely on. You can keep investigating even if you get a puzzle wrong. Choose what to build at the pier to make up for missing evidence.</p><h3>Three brief signals</h3><p>After you start each signal, touch the five lit squares in succession within three seconds total. Use the number keys 1–9 from top left or turn the timer off before you begin. The clock pauses if you leave the game or open the menu. The other games have no deadline.</p><h3>Come back at any time</h3><p>Tap Story so far for a recap. Previous scene lets you reread without changing a decision. The book holds your evidence, portraits and chapter replays. Tap an illustration to enlarge it. In Settings, open Soundtrack to hear the music on its own. Progress saves in this browser. Clearing site data or using a different browser separates your saves.</p>'+acts(btn('menu','Settings')+go('Back','close')));return;
  case 'archives':
  show('Reading room',head('The city underneath')+'<p>The Noon Show · 午場 is an original story about a cancelled concert and a disputed day’s pay. The setting and people are fictional. The following notes include discoveries from the later chapters.</p>'+$('#reading').innerHTML+'<h3>Production</h3><p>Story, design and programming by ChatGPT. Original illustrations created with OpenAI image generation. The original score, environmental sounds and effects were generated with Sound. Listen to all 18 tracks in Settings. All game assets run locally in the browser. No microphone, location, trading or account access.</p>'+acts(link('close','Close reading room')));return;
  case 'zoom':show($('.where .mark').textContent,btn('close',pic(sceneNumber,'',plates[sceneNumber]),'gallery','aria-label="Close illustration · '+esc(plates[sceneNumber])+'"'),true);return;
