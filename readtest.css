@@ -1,0 +1,18 @@
+#panel.rt-modal::backdrop{background:#102b30}
+#panel.rt-modal{background:var(--paper);color:var(--ink);box-shadow:none}
+.rt-content h2{font-size:clamp(1.6rem,5vw,2.12rem);line-height:1.14;letter-spacing:-.025em;text-wrap:pretty}
+.rt-content textarea{font:inherit;font-size:1.04rem;line-height:1.42;display:block;width:100%;min-height:98px;max-height:48dvh;resize:vertical;border:1px solid #8b9691;border-radius:4px;background:#fffdf8;color:var(--ink);margin:16px 0 0;padding:12px;overflow-wrap:anywhere}
+.rt-content textarea:focus-visible{outline:2px solid #b03721;outline-offset:2px}
+.rt-content .rt-transcript{font-size:1rem;min-height:138px}
+.rt-content .rt-small,.rt-content .rt-notice{font-size:.93rem;line-height:1.42;color:var(--muted);margin-top:10px}
+.rt-content .rt-notice:empty{display:none}
+.rt-content .actions{margin-top:16px;gap:6px}
+.rt-content .link{font-size:1rem;min-height:46px}
+.rt-export,.rt-links{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:10px}
+.rt-content .rt-export .btn{flex:1 1 110px;justify-content:center;text-align:center;padding:8px 5px;font-size:1rem}
+.titlepage .rt-links{margin-top:0;justify-content:space-between}
+.titlepage .rt-links button{color:#ebdec8}
+.titlepage .copy .rt-intro{max-width:39ch;font-size:1rem;line-height:1.46}
+@media(max-height:600px){.rt-content textarea{margin-top:12px;max-height:36dvh}.rt-content h2{font-size:1.4rem}.rt-content .actions{gap:2px;margin-top:10px}}
+
+body:has(#panel.rt-modal[open]) #app{visibility:hidden}
