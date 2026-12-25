@@ -88,7 +88,7 @@ function rewind(c){
 }
 function esc(x){return String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))}
 const paragraphs=x=>String(x).split('|').map(t=>'<p>'+esc(t)+'</p>').join('');
-const path=n=>'art/'+n+'.webp'+(n==='head'?'':[37,39,41,42,48,79,103,178,220,256,265].includes(n)?'?story=12':[23,32,81,110,133,177,179,183,198,213,240].includes(n)?'?story=11':n===159?'?story=10':'?story=8');
+const path=n=>[171,239].includes(+n)?n+'.webp?v=17':'art/'+n+'.webp'+(n==='head'?'':[37,39,41,42,48,79,103,178,220,256,265].includes(n)?'?story=12':[23,32,81,110,133,177,179,183,198,213,240].includes(n)?'?story=11':n===159?'?story=10':'?story=8');
 function scenePicture(c,p,f) {
  // A blank slip in the control room and a successful time check need different reactions.
  if(c===9&&p===5&&f.trap===false)return 260;
@@ -251,8 +251,8 @@ function sceneText(c,p,prose,f,b){
  const renderText=c===14&&p===4?paySlips:copy;
  let text=phrase(prose,f);
  if(c===14&&p===0&&b[1]>=2){
-   if(!f.cable)text+='|'+L("The pier technician plays the other Kit’s follow-up statement. It fills the gaps for today. A wider audit would still need his first reading of the log.","码头的技术员放出另一个阿杰补录的证词。今天的听证会可以采信。要查往年的账，仍须有他第一次宣读记录的原声。","碼頭個技術員播返另一個阿傑補錄嗰段口供。今日聆訊用得，但要查舊帳，仍然要有佢第一次讀紀錄嗰段原聲。");
-   if(!f.splice)text+='|'+L("Paz sends the clock readings to the pier, with just the two clicks from each track. On her second recorder the technician lines them up against the 11:45 signal. Room 204 comes first. The broadcast follows a fraction later. No private voices leave the booth.","帕斯把各台机器的读数发给码头，声音只截取了两下咔嗒。技术员用第二台录音机，按11:45的报时信号重新对齐。204室先响，电视转播慢了半拍。私下谈话的声音都留在试听间里。","柏斯將各部機嘅鐘數傳去碼頭，聲就淨係剪咗兩聲「嗒」。技術員用第二部機，跟返11:45嘅報時聲對齊。204室先響，電視慢咗少少。佢哋私底下講嘅嘢，一句都冇傳出去。");
+   if(!f.cable)text+='|'+L("By phone from the pier, the technician plays the other Kit’s follow-up statement. It fills the gaps for today. A wider audit still needs his first reading of the log.","码头技术员在电话里播放了另一个阿杰补录的证词。今天的听证会可以采信。要查往年的账，仍须有他第一次宣读记录的原声。","碼頭個技術員喺電話度播返另一個阿傑補錄嗰段口供。今日聆訊用得，但要查舊帳，仍然要有佢第一次讀紀錄嗰段原聲。");
+   if(!f.splice)text+='|'+L("Paz sends the pier the clicks and clock readings he saved from Room 204 and the TV broadcast. The technician phones back. “I lined them up with the 11:45 signal. The clicks in the room come first.” No private voices left the booth.","帕斯把先前从204室和电视转播录音中截取的水壶声和时间读数发到码头。技术员回电说：“按11:45的报时信号对齐了。204室先响。”没有一句私下的谈话传出录音间。","柏斯將之前喺204室同電視直播錄音剪低嗰兩段水煲聲，連埋時間紀錄傳去碼頭。技術員打返嚟話：「我跟11:45報時訊號對齊咗。204室先響。」私底下講嗰啲嘢，一句都冇傳出去。");
  }
  if(c===14&&p===8){
    const lines=text.split('|');
@@ -269,9 +269,9 @@ function sceneText(c,p,prose,f,b){
 // The other office can rule out payment. Attendance needs local evidence.
 function attendance(f,b){
  if(f.roomOrder)return L("You check the private list attached to Yan’s socket order. All three signed in at Room 204.","你核对了插座使用许可所附的保密名单。三个人都在204室签过到。","你對返插座許可單附住嗰份保密名單，三個人都喺204室簽過到。");
- if(f.clipLodge)return L("You and the crew’s representative check the roll call. All three answered in Room 204.","你和工人代表核对了204室的点名录音，三人都答了到。","你同工友代表對過204室點名嗰段錄音，三個人都有應到。");
+ if(f.clipLodge)return L("You and the crew’s representative put on headphones and unlock the case. You check three names on the roll call. All three answered in Room 204. You turn both keys again.","你和工人代表戴上耳机，打开上锁的箱子，核对点名录音。三个人都在204室答了到。你们各自转动钥匙，重新锁好。","你同工友代表戴上耳筒，開鎖對返點名錄音。三個人都喺204室應過到。你哋一人一條鎖匙，鎖返個箱。");
  if(f.deal)return L("You check the three local claim numbers against Yan’s signed statement. She had all three in Room 204.","你拿三个本地索赔编号核对阿欣签过字的证词。她确认三个人都在204室。","你攞三個本地索償編號對返阿欣簽過名份口供。佢確認三個人都喺204室。");
- if(b[0]>=2)return L("At the pier one clerk reads the three claim numbers. The other checks the attendance statements. All three worked in Room 204.","码头的一名职员念出三个索赔编号，另一人核对出勤证词。三人都在204室工作过。","碼頭一個職員讀出三個索償編號，另一個對出勤口供。三個都喺204室開過工。");
+ if(b[0]>=2)return L("You ring the wage desk at the pier. One clerk reads the three claim numbers. The other checks the statements. All three worked in Room 204.","你打给码头的工资核对处。一名职员念出三个索赔编号，另一人核对出勤证词。三人都在204室工作过。","你打去碼頭核薪處。一個職員讀出三個索償編號，另一個對返出勤口供。三個人都喺204室做過嘢。");
  if(record(f,b).witness)return L("The crew’s representative has identified all three in the five frames. A witness can confirm the link. That’s enough for the committee to hear them together. A private settlement still needs a written attendance check.","工人代表私下看过五帧画面，认出了三个人。另有证人可以确认连线。委员会可以合并审理，私下和解仍须有书面的出勤证明。","工友代表私底下睇過五格畫面，認得晒三個人。仲有證人可以確認條線接通咗。委員會可以一齊審，但私下和解仲要書面出勤證明。");
  return L("That settles who got paid on the other side. The offer proves the three here took the job. You still need someone to confirm they were in Room 204.","另一边的钱付给了谁，已经清楚了。这边三个人接了活，聘用单上有记录。可还得有人证明他们当时确实在204室。","另一邊筆錢畀咗邊個，清楚喇。呢邊三個接咗份工，張聘用單寫明。但仲要有人證實佢哋當時真係喺204室。");
 }
@@ -364,6 +364,7 @@ function option(k,t,d){
 function journal(){
  show(L("Casebook","调查手册","調查手冊"),person(0)+
  line('recap',L("Story so far","前情回顾","前情提要"),esc(caseSummary(S).goal))+
+ '<a class="line" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="atlas.html?v=17&amp;from=case&amp;lang='+['en','zh','yue'][Locale.current]+'&amp;at='+(9*(S.c+1)+S.p)+(['ending','closed'].includes(S.mode)?'&amp;end='+S.end+'&amp;ep='+S.ep:'')+'"><span><strong>'+L("Where is everyone?","人物行踪图","大家喺邊？")+'</strong><small>'+L("Open the map at this scene in a new tab","在新标签页查看这一幕的地图","另開分頁睇呢一幕嘅地圖")+'</small></span><span class="tag" aria-hidden="true">↗</span></a>'+
  line('chapters',L("Your route","调查路线","調查路線"),L("Read earlier scenes or replay a chapter","重读之前的场景，或选择一章重玩","重溫之前嘅場景，或者揀一章重玩"),pad(S.c+1)+' / 15')+
  line('evidence',L("Evidence","证据","證據"),L("What you proved and what still needs checking","已证实的事和有待核实的线索","查實咗嘅事同有待核實嘅線索"))+
  line('notes',L("Field notes","走访笔记","走訪筆記"),L("Illustrated pages from the city","香港街头的图文记录","香港街頭嘅圖文紀錄"))+

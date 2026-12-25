@@ -134,7 +134,7 @@ function caseSummary(s){
  if(at(11,6)&&mode==='after'&&c===10&&p===6)goal=L("Ask Ada why she pauses for seven seconds.","问阿达为什么停顿七秒。","問阿達點解要停七秒。");
  if(at(11,7))goal=L("Check which sounds left our Coliseum during the pause in Ada’s song.","查明阿达唱到停顿时，有哪些声音从我们红馆传了出去。","查吓阿達唱到停一停嗰陣，有啲咩聲由我哋紅館傳咗出去。");
  if(done(11))goal=L("Meet Rook under the Coliseum. Check the receipt for the driver’s second trip.","去红馆底下见阿珞，核对司机第二趟的收据。","去紅館下面見阿珞，核對司機第二轉張收據。");
- if(done(11)&&(f.bell||f.roomOrder||f.ownFault))notes.push([L("A witness for the broadcast","直播证人","上節目做證"),f.ownFault||f.roomOrder?L("Yan agreed to go on air to explain what she did at the Coliseum.","阿欣同意上节目说明她在红馆做了什么。","阿欣應承上節目講清楚，佢喺紅館做過啲乜。"):L("The other Kit agreed to confirm Sunday’s sound test on air.","另一个阿杰答应上节目证实星期天试音的事。","另一個阿傑應承上節目證實星期日試音件事。")]);
+ if(done(11)&&(f.bell||f.roomOrder||f.ownFault))notes.push([L("A witness for the broadcast","直播证人","上節目做證"),f.ownFault||f.roomOrder?L("Yan agreed to go on air to explain what she did at the Coliseum.","阿欣同意上节目说明她在红馆做了什么。","阿欣應承上節目講清楚，佢喺紅館做過啲乜。"):L("The other Kit agreed to confirm Sunday’s sound test over the live link.","另一个阿杰答应在直播时通过专线证实星期天试音的事。","另一個阿傑應承喺直播嗰陣用專線證實星期日試音件事。")]);
  if(at(12,4))goal=L("For each batch, subtract the meter reading from the water in the recipe. Does the difference account for eight blocks of ice?","每批用配方要求的水量减去水表记下的用量。三批的差额加起来，够八块冰吗？","每批用配方寫嘅水量減返水錶記低嘅用量。三批加埋，相差嘅水量係咪啱啱好八磚冰？");
  if(at(12,6))goal=resultGoal(11,f);
  if(c===11&&p===7&&mode!=='after')goal=L("Decide who should pay for the driver’s second trip.","决定司机第二趟的运费该谁付。","決定司機第二轉嘅運費應該邊個畀。");
@@ -236,7 +236,7 @@ function endingWhy(s){
   account=why+(s.end===4?L(" The dinner broke the deadlock. The full balance took six weeks.","一顿晚饭打破了僵局。六个星期后，余款全部结清。","一餐飯打破咗僵局。過咗六個禮拜，尾數先找清。"):L(" Negotiations failed. The staff loan covered two weeks of groceries. The producer still owed the crew for Sunday.","协商破裂。职员们借出的钱够工人们买两个星期的菜。星期天的工钱，制作人仍然欠着。","傾唔掂。班同事借出嚟筆錢夠買兩個禮拜餸。星期日份糧，製作人仲未找。"));break
  }
  case 6:account=liveReason(s)+L(" The crew made the producer pay Sunday’s balance before they would perform again. They earned a separate fee for the new show.","工人们要求制作人先结清星期天的欠薪，才肯再上台。新演出另计酬劳。","班工友要製作人找清星期日條尾數，先肯再上台。新嗰場騷另外計錢。");break;
- case 7:account=liveReason(s)+' '+(f.engineerCredit?L("You gave Paz an engineering credit. That helped him pitch the tram show.","你为帕斯署了录音师的名。这帮他争取到了电车演出的机会。","你畀柏斯以錄音師身份署名，幫佢爭取到喺電車做騷嘅機會。"):f.unit?L("At 7C you saw both reels before Paz put them away. You could vouch for his work without naming him in the original file.","在7C室，帕斯收起两盘录音带前，你都看见了。即使最初的案卷上没有他的名字，你也能证明是他做的录音。","喺7C室，柏斯收埋嗰兩卷帶之前，你兩卷都見過。就算原本份檔案冇佢個名，你都可以證明係佢錄嘅。"):L("Paz could still record the tram show with the equipment you installed at the pier.","有你在码头添置的设备，帕斯还是能录下电车上的演出。","有你喺碼頭添置嘅器材，柏斯仲可以錄低電車嗰場騷。"))+L(" An overseas station paid the crew for the tram show. Sunday’s claim is still open.","海外电视台给工人们付了电车演出的酬劳。星期天的索赔仍未结案。","海外電視台畀咗班工友電車嗰場騷嘅酬勞。星期日單索償仲未結案。");break;
+ case 7:account=liveReason(s)+' '+(f.engineerCredit?L("You gave Paz an engineering credit. That helped him pitch the tram show.","你为帕斯署了录音师的名。这帮他争取到了电车演出的机会。","你畀柏斯以錄音師身份署名，幫佢爭取到喺電車做騷嘅機會。"):f.unit?L("Downstairs at the intercom you saw both reels on Paz’s desk in 7C. You could vouch for his work without naming him in the original file.","在楼下，你从对讲机的画面里看到了7C室帕斯桌上的两盘录音带。即使最初的案卷上没写他的名字，你也能证明是他做的录音。","你喺樓下部對講機見到7C室柏斯枱面嗰兩餅帶。就算原本份檔案冇寫佢個名，你都可以證明係佢錄嘅。"):L("Paz could still record the tram show with the equipment you installed at the pier.","有你在码头添置的设备，帕斯还是能录下电车上的演出。","有你喺碼頭添置嘅器材，柏斯仲可以錄低電車嗰場騷。"))+L(" An overseas station paid the crew for the tram show. Sunday’s claim is still open.","海外电视台给工人们付了电车演出的酬劳。星期天的索赔仍未结案。","海外電視台畀咗班工友電車嗰場騷嘅酬勞。星期日單索償仲未結案。");break;
  case 8:account=liveReason(s)+L(" The producer paid the archive for the repeat. The crew still have to recover Sunday’s wages.","制作人把重播费付给了档案馆。星期天的工资，工人们还得继续追讨。","製作人將重播費畀咗檔案館。星期日份糧，班工友仲要繼續追。");break;
  }
  // Keep the camera inquiry with the consequences so it never interrupts a scene.
@@ -316,16 +316,17 @@ function finalScene(s,text){
  if(s.end===0)return text;
  const f=s.flags;
  if(s.end===7&&s.ep===1){
-   const reply=f.engineerCredit?L("Paz sends a photograph of the disc label. There’s his name, in your handwriting.","帕斯发去一张光盘标签的照片。上面是你亲手写下的名字。","柏斯傳咗張碟面標籤嘅相過去。上面個名係你親手寫嘅。"):L("You close your office door and call them back. “Yes. That studio number belongs to Paz Mercado.”","你关上办公室的门，给对方回电话。“对，那个录音棚编号是帕斯·梅尔卡多的。”","你閂埋辦公室道門，覆電話畀佢哋。「係，嗰個錄音室編號係柏斯·麥卡度嘅。」");
+   const reply=f.engineerCredit?L("Paz sends a photograph of the disc label. There’s his name, in your handwriting.","帕斯发去一张光盘标签的照片。上面是你亲手写下的名字。","柏斯傳咗張碟面標籤嘅相過去。上面個名係你親手寫嘅。"):L("Paz rings your office. “You can give them my name now.” You close the door and call the station. “That studio number belongs to Paz Mercado.”","帕斯打到你办公室。“现在可以告诉他们我的名字了。”你关上门，给电视台回电话。“那个录音棚编号是帕斯·梅尔卡多的。”","柏斯打到嚟你公司。「依家可以話佢哋知我個名喇。」你閂埋門，覆電話畀電視台。「嗰個錄音室編號係柏斯·麥卡度嘅。」");
    return text.replace('|','|'+reply+'|');
  }
  if(s.end===6&&s.ep===2){
-   const speaker=f.roomOrder||f.ownFault?L("Yan","阿欣","阿欣"):L("The other Kit","另一个阿杰","另一個阿傑");
-   return text.replace(L("The witness","证人","證人"),speaker);
+   const speaker=f.roomOrder||f.ownFault?L("Yan","阿欣","阿欣"):L("Over the line from his Coliseum, the other Kit","另一个阿杰从那边红馆连线过来，","另一個阿傑喺嗰邊紅館駁條專線過嚟，");
+   const opening=text.replace(L("The witness","证人","證人"),speaker);
+   return f.roomOrder||f.ownFault?opening:opening.replace(L("Two taps come back.","那头传来两下轻敲声。","另一邊傳返嚟兩下敲擊聲。"),L("On our stage a worker taps the microphone twice.","这边台上的工人轻轻敲了两下话筒。","我哋呢邊台上個工友輕輕敲咗兩吓支咪。"));
  }
  if(s.ep!==3)return text;
  if(s.end===4||s.end===6){
-   const bridge=f.ownFault?L("Yan waits outside for you after work.","下班后，阿欣在外面等你。","收工之後，阿欣喺出面等你。"): L("After work you wait for Yan outside the theatre. She spots you and slows down so you can catch up.","下班后，你在剧场外等阿欣。她看见你，放慢脚步，让你赶上来。","收工之後，你喺劇院出面等阿欣。佢見到你，放慢腳步，等你追上嚟。");
+   const bridge=f.ownFault?L("After work you find Yan waiting for you outside the theatre.","下班后，你走到剧场外，阿欣已经在那里等你了。","你收工行到劇院門口，阿欣已經喺度等緊你。"): L("After work you wait for Yan outside the theatre. She spots you and slows down so you can catch up.","下班后，你在剧场外等阿欣。她看见你，放慢脚步，让你赶上来。","收工之後，你喺劇院出面等阿欣。佢見到你，放慢腳步，等你追上嚟。");
    return s.end===6?L("You and Yan slip into the wings to watch the last minute together.|","你和阿欣悄悄溜到侧台，一起看完最后一分钟。|","你同阿欣靜靜雞行入台側，一齊睇埋最後一分鐘。|")+text:bridge+'|'+text
  }
  return text;

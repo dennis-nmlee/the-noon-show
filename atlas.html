@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#112e32">
+<title>The Noon Show · Atlas</title>
+<link rel="icon" href="seal.svg">
+<link rel="stylesheet" href="atlas.css?v=17">
+<script defer src="languages.js?v=17"></script>
+<script defer src="descriptions.js?v=17"></script>
+<script defer src="book.js?v=17"></script>
+<script defer src="early.js?v=17"></script>
+<script defer src="middle.js?v=17"></script>
+<script defer src="late.js?v=17"></script>
+<script defer src="reels.js?v=17"></script>
+<script defer src="before.js?v=17"></script>
+<script defer src="monday.js?v=17"></script>
+<script defer src="aftermath.js?v=17"></script>
+<script defer src="atlas.js?v=17"></script>
+</head>
+<body>
+<header><nav><a href="./" id="home"></a><select id="language" aria-label="Language"><option>English</option><option>简体中文</option><option>廣東話</option></select></nav></header>
+<main>
+<div class="heading"><h1></h1><button id="scope"></button></div>
+<button id="profileNote"></button>
+<div id="controls"><select id="period"></select><select id="jump"></select><select id="follow"></select></div>
+<div id="scrub"><button id="prev">‹</button><div><div id="meter"></div><input type="range" min="0" value="0" id="slider"></div><button id="next">›</button></div>
+<div class="grid">
+<section>
+<div id="map"></div>
+<div id="legend"></div>
+<div id="picked" aria-live="polite"></div>
+<details id="hall"><summary></summary><div></div></details>
+</section>
+<section id="details">
+<div id="scene" aria-live="polite"></div>
+<div id="cast"></div>
+</section>
+</div>
+<div class="lists">
+<details id="trail" open><summary></summary><div id="stops"></div></details>
+<div id="library">
+<details><summary id="roster"></summary><div id="where"></div></details>
+<details><summary id="register"></summary><div id="places"></div></details>
+<details id="whatif"><summary></summary><div id="variants"></div></details>
+</div></div>
+<footer></footer>
+</main>
+</body></html>

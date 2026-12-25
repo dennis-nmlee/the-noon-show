@@ -263,13 +263,13 @@
       const docs=[
         [L("Order","订单","訂單"),L("Saturday · Concert office","星期六 · 演唱会办公室","星期六 · 演唱會辦事處"),L("One tonne (1,000 kg) of ice to build steps round Ada Mui’s piano. Deliver to Gate C on Sunday. Bill the concert producer.","订冰一吨（1,000公斤），用于在梅雅达的钢琴四周搭冰台阶。星期日送到C闸口，费用由演唱会制作人承担。","訂冰一噸（1,000公斤），用嚟圍住梅雅達部鋼琴砌樓梯。星期日送到C閘口，演唱會製作人埋單。")],
         [L("Notice","通知","通知"),L("Sunday · 11:45","星期日 · 11:45","星期日 · 11:45"),L("A cooling pipe burst at 11:40. The concert here in Hung Hom is off. Cancel all outstanding stage orders.","11:40，冷却水管爆裂。红磡这场演唱会取消。取消所有尚未交货的舞台订单。","11:40冷卻水喉爆裂。紅磡呢場演唱會取消。所有未交貨嘅舞台訂單一律取消。")],
-        [L("Receipt","收货单","收貨單"),L("Sunday · 12:00 · Gate C","星期日 · 12:00 · C闸口","星期日 · 12:00 · C閘口"),L("Ice lorry on arrival 6,420 kg. On departure 5,420 kg. Signed Y.S. The space for “How was the ice used?” is blank.","送冰车进场重6,420公斤，离场重5,420公斤。签名栏写着“Y.S.”。“冰的实际用途”一栏空白。","送冰車入場重6,420公斤，離場重5,420公斤。簽名嗰欄寫住「Y.S.」。「啲冰用咗喺邊」嗰欄冇填。")]
+        [L("Receipt","收货单","收貨單"),L("Sunday · Gate C","星期日 · C闸口","星期日 · C閘口"),L("12:00 · Lorry in, 6,420 kg. Signed by Y.S. The gate clerk added the exit weight later, 5,420 kg. The box for use of ice is blank.","12:00，货车进场，重6,420公斤。签收人 Y.S.。闸口职员后来补记离场重量，5,420公斤。用冰一栏空白。","12:00，貨車入場重6,420公斤。簽收人係 Y.S.。閘口職員之後補上出閘重量，5,420公斤。啲冰去咗邊嗰欄冇填。")]
       ];
       const questions=[L("Why take the ice after the show was cancelled?","演出取消了，为什么还要收冰？","場騷取消咗，點解仲收冰？"),L("Has the producer paid for the ice?","制作人付过冰钱了吗？","製作人畀咗冰錢未？"),L("Why order it in blocks?","为什么要订整块的冰？","點解要訂成磚嘅冰？")];
       const replies=[
-        L("We’d lost the air conditioning. I had a roomful of people upstairs. See the Y.S. there? I signed the moment he arrived.","空调坏了，楼上还有一屋子人。看到那两个字母了吗？Y.S. 是我英文名 Yan So 的首字母。车一到我就签了。","嗰陣冇晒冷氣，樓上仲有成屋人。見唔見到「Y.S.」？我英文名 Yan So，架車一到我就簽收喇。"),
+        L("The air conditioning had gone. I had a roomful of people behind the stage. See the Y.S. there? I signed the moment he arrived.","空调停了，后台挤了满满一屋子人。看到 Y.S. 了吗？车一到我就签了。","冷氣壞咗，後台成間房都係人。見唔見到 Y.S.？架車一到我就簽咗。"),
         L("I only signed for the delivery. You’ll have to ask the producer about payment.","我只管签收。付没付钱你得问制作人。","我淨係簽收咋。畀咗錢未，你要問製作人。"),
-        L("Ada likes an ice staircase round her piano. We need big blocks to last until the second half.","阿达喜欢在钢琴四周搭一圈冰台阶。冰块够大，才能撑到下半场。","阿達鍾意喺鋼琴四邊砌冰梯。要成磚冰先捱到下半場。")
+        L("Ada wanted ice steps round the piano for the second half. Small blocks would have melted before the last song.","阿达想在下半场用冰块在钢琴旁垒台阶。冰块小了，唱不到最后一首歌就化了。","阿達想下半場喺鋼琴邊用冰砌級樓梯。細磚冰，未唱到最後一首就溶晒。")
       ];
       const doc=docs[s.doc];
       render(board(L("The ice bill","这笔冰钱","呢張冰單"),L("Read the order, notice and receipt. You can ask Yan one question. Decide what the documents prove so far.","看完订单、通知和收货单，再问阿欣一个问题。眼前的文件能证明什么？","睇齊訂單、通知同收貨單，再問阿欣一條問題。呢幾份文件證明到啲乜？"),
@@ -479,7 +479,7 @@
         const ok=s.said[2]===2 && (s.said[0]===1 || s.said[1]===0);
         const amendment=s.said[1]!==0?"Yan crosses out your plan for the tape. “Even on a private line, they choose what goes out.” ":s.said[0]!==1?"Yan amends the first line. “I can only speak for myself. Show me the words you want to use.” ":'';
         return finish(ok,ok?amendment+'Yan reads the agreement. She can approve each quote from her statement. The crew decide what can leave the room on tape. You write in one last line about claiming wages privately. She signs.':
-          ["Yan won’t let the applications wait while people decide about credits.", "Yan points to the crew list. Even initials could identify someone who asked for privacy.", "Yan needs you to clear quotes with her and ask the crew before sharing their voices."][s.said[2]]+' She’ll tell you what she saw, but you leave without a signed statement.');
+          ["Yan won’t let the applications wait while people decide about credits.", "Yan points to the crew list. Even initials could identify someone who asked for privacy.", "Yan needs you to clear quotes with her and ask the crew before sharing their voices."][s.said[2]]+' She’ll tell you what she saw. The statement stays unsigned.');
       }
       s.said.push(i);
       commit();
@@ -724,7 +724,8 @@ const findingText=[
  ["The junction missed at least one sound route. You have no independent record of the time.","这个接点至少漏了一条音频线路。你没有独立的接通时间记录。","呢個接點漏咗至少一條聲音線路。你冇獨立紀錄證明幾點接通。"],
  ["The cancellation went out at 11:45. At noon the lorry still unloaded 1,000 kg at Gate C.","11:45发出了取消通知。到了中午，货车还是在C闸口卸下了1,000公斤冰。","11:45出咗取消通知。到中午，架車照樣喺C閘口卸低咗1,000公斤冰。"],
  [". The fund needed at least HK$11.50 to ask for extra speaking time for the crew.","。至少要达到11.50港元，基金才能替工人争取更多发言时间。","。要去到11.50港元，基金先可以幫工友爭取多啲時間發言。"],
- [" She’ll tell you what she saw, but you leave without a signed statement.","她愿意告诉你自己看到了什么，但你离开时，没拿到她签字的证词。","佢肯話你知佢見到啲乜，不過你走嗰陣，攞唔到佢簽過名嘅口供。"],
+ [" She’ll tell you what she saw. The statement stays unsigned.","她愿意告诉你当时看到了什么。证词上没签名。","佢肯話你知當時見到啲乜。份口供就冇簽名。"],
+ [" She’ll tell you what she saw, but you leave without a signed statement.","她愿意告诉你自己看到了什么，证词上没签名。","佢肯話你知佢見到啲乜，份口供就冇簽名。"],
  ["Yan wants a say in who can use her words or the crew’s voices.","谁能引用她的话，谁能用工人们的声音，阿欣都要有发言权。","邊個可以引用佢嘅說話，邊個可以用班工友把聲，阿欣都要有份話事。"],
  [" Claude asks for more evidence before he accepts your report.","方总要你再找些证据才肯收下报告。","方生話要有多啲證據先肯收份報告。"],
  ["The producer still owes HK$1,740 for these six workers. ","制作人还欠这六人1,740港元。","製作人仲爭呢六個人1,740蚊。"],
@@ -741,7 +742,7 @@ const findingText=[
 ];
 
 function localFinding(value){
- if(!Locale.current)return value;
+ if(!Locale.current)return value.replace('She’ll tell you what she saw, but you leave without a signed statement.','She’ll tell you what she saw. The statement stays unsigned.');
  const message=value.replace(/(Your forecast puts HK\$| with HK\$)(\d+)(?= million at risk)/g,(all,prefix,n)=>prefix+(Number(n)*100));
  let text=message;
  for(const row of findingText)if(text.includes(row[0]))text=text.split(row[0]).join(row[Locale.current]);
