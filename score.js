@@ -18,6 +18,7 @@ const Score=(()=>{
  ];
  const format=secs=>Math.floor(secs/60)+':'+String(Math.floor(secs%60)).padStart(2,'0');
  let settings={enabled:true,level:65},ctx=null,channel=null,slots=[],state='',order=[],idx=0,view=false,preview='',held=false,unseen=false;
+ let completed=false;
  let failed='',bookmark=null,playingAs='',current=null,token=0;
  const muted=()=>!opts.sound||!settings.enabled||settings.level===0;
  const store=()=>put(key+'.score',settings);
@@ -100,7 +101,8 @@ const Score=(()=>{
     const i=list.indexOf(preview);
     if(i===list.length-1){held=true;update();return}
     preview=list[i+1]
-   }else idx=(idx+1)%order.length;
+   }else if(idx+1<order.length)idx++;
+   else{completed=true;return}
    sync()
   });
   slots.push(d);return d
@@ -129,9 +131,9 @@ const Score=(()=>{
  }
  function sync(){
   const [next,seq]=scene();
-  if(next!==state){state=next;idx=0;order=seq;bookmark=null}
+  if(next!==state){completed=false;state=next;idx=0;order=seq;bookmark=null}
   const id=preview||order[idx],as=preview?'album':'story';
-  if(unseen||document.hidden||muted()||!id||held){
+  if(unseen||document.hidden||muted()||!id||held||(!preview&&completed)){
    hush();update();return
   }
   wake();
@@ -173,7 +175,7 @@ const Score=(()=>{
   return L("<label class=\"score-level\"><span>Music volume</span><output>","<label class=\"score-level\"><span>音乐音量</span><output>","<label class=\"score-level\"><span>音樂音量</span><output>")+settings.level+'%</output><input type="range" min="0" max="100" step="1" value="'+settings.level+L("\" data-score-level aria-label=\"Music volume\"></label>","\" data-score-level aria-label=\"音乐音量\"></label>","\" data-score-level aria-label=\"音樂音量\"></label>")
  }
  function musicInfo(){
-  return !opts.sound?L("Master sound is off","总声音已关闭","已經靜音"):!settings.enabled?L("Keep the city sounds and effects","保留环境声和音效","保留環境聲同音效"):settings.level===0?L("Volume is at zero","音量为零","音量係零"):failed?L("Playback interrupted. Try the soundtrack again.","播放中断。请再试一次。","播放中斷。請再試一次。"):!isHome&&order[idx]?L("Now scoring · ","正在播放 · ","播放緊 · ")+tracks[order[idx]][0]:L("Follows the story and your decisions","配乐随剧情和你的决定而变化","配樂跟住劇情同你嘅決定變化");
+  return !opts.sound?L("Master sound is off","总声音已关闭","已經靜音"):!settings.enabled?L("Soundtrack off","配乐已关闭","配樂已關閉"):settings.level===0?L("Volume is at zero","音量为零","音量係零"):failed?L("Playback interrupted. Try the soundtrack again.","播放中断。请再试一次。","播放中斷。請再試一次。"):!isHome&&order[idx]?L("Now scoring · ","正在播放 · ","播放緊 · ")+tracks[order[idx]][0]:L("Follows the story and your decisions","配乐随剧情和你的决定而变化","配樂跟住劇情同你嘅決定變化");
  }
  function controls(){
   const info=musicInfo();

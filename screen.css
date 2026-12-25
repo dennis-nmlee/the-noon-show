@@ -170,7 +170,7 @@ p+p{margin-top:.72em}
  .titlepage .foot{margin-top:2px}
  .titlepage .plate{min-height:32svh}
  .puzzling .page{padding-top:18px}
- .page .copy .storytext{line-height:1.43}
+ .page .copy .storytext{line-height:1.54}
  .copy:not(:has(#puzzle)) h1{margin-bottom:12px}
  .titlepage .copy .movie{line-height:.82}
  .copy .actions{margin-top:16px}
@@ -294,3 +294,8 @@ canvas.sceneArt{display:block;max-width:100%}
  .titlepage .foot{margin-top:1px}
 }
 @media(max-width:350px){:root:not([lang=en]) .titlepage .foot{gap:7px;justify-content:space-between}}
+/* A longer passage can continue down the page without forcing a new shot. */
+.storytext p+p{margin-top:.85em}
+.storytext p{max-width:59ch;overflow-wrap:break-word}
+:root[lang=en] .storytext{line-height:1.59}
+@media(max-width:420px){:root[lang=en] .page .storytext{line-height:1.56}}

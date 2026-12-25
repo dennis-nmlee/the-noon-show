@@ -60,7 +60,7 @@
 
   function mountPuzzle(host, id, options={}) {
     const {sound=()=>{}, done=()=>{}, save=()=>{}, relaxed=false} = options;
-    let answerReady=0,s=restore(id,options.state), dead=false, raf=0, acting=false;
+    let imageWait=0,answerReady=0,s=restore(id,options.state), dead=false, raf=0, acting=false;
     const root=document.createElement('div');
     root.className='pb';
     root.dataset.game=id;
@@ -71,6 +71,7 @@
     };
     const clean = () => {
       dead=true;
+      clearTimeout(imageWait);
       cancelAnimationFrame(raf);
       root.removeEventListener('click',onClick);
       root.removeEventListener('keydown',onKey);
@@ -113,7 +114,7 @@
       }
     }
     function onKey(e) {
-      if (timed && s.active && !s.paused && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9]$/.test(e.key)) {
+      if (timed && s.active && !s.paused && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-5]$/.test(e.key)) {
         e.preventDefault();
         press('tap'+(Number(e.key)-1));
       }
@@ -132,13 +133,13 @@
     }
 
     const timeSheets={
-      relay:[L("When was the ice loaded?","冰是几点装车的？","啲冰幾點上車？"),L("Follow the lights on Rook’s replay to verify when the factory loaded the lorry.","跟着阿珞放的录像，按亮灯的顺序操作，查出冰厂几点装的车。","睇阿珞段翻播，跟住啲燈撳，查清楚冰廠幾點上貨。"),[4,0,6,2,5],
+      relay:[L("When was the ice loaded?","冰是几点装车的？","啲冰幾點上車？"),L("Follow the lights on Rook’s replay to verify when the factory loaded the lorry.","跟着阿珞放的录像，按亮灯的顺序操作，查出冰厂几点装的车。","睇阿珞段翻播，跟住啲燈撳，查清楚冰廠幾點上貨。"),[2,0,4,1,3],
         'The factory recorder confirms the lorry took on the ice at 11:16 on Sunday. The pipe burst 24 minutes later.',
         'The replay ended before you caught all five lights. The driver’s paperwork says 11:16 on Sunday. You still need a second source for that time.'],
-      cable:[L("Keep the call connected","别让电话断线","唔好畀通電話斷線"),L("Switch channels as each cable car passes. You need a clear recording of the other Kit’s account.","每有一辆缆车经过就切换频道。你得把另一个阿杰的话录清楚。","每逢有架纜車經過就轉台。你要錄清楚另一個阿傑講嘅嘢。"),[3,2,7,0,5],
+      cable:[L("Keep the call connected","别让电话断线","唔好畀通電話斷線"),L("Switch channels as each cable car passes. You need a clear recording of the other Kit’s account.","每有一辆缆车经过就切换频道。你得把另一个阿杰的话录清楚。","每逢有架纜車經過就轉台。你要錄清楚另一個阿傑講嘅嘢。"),[1,4,2,0,3],
         'The other Kit’s voice comes through clearly. You can put a complete recording of his reply in the case file.',
         'A cable car cuts across the signal. The recording has gaps. You’ll have to ask the other Kit to repeat his answer.'],
-      feed:[L("Who can Ada see?","阿达看得见谁？","阿達見到邊個？"),L("The archive puts a star on each frame you need to save from the director’s isolated camera feed.","录像库用星号标出导播专线录像里要保存的五帧画面。","錄影庫喺導播專線錄影入面，用星號標出要留低嘅五格畫面。"),[8,1,6,4,2],
+      feed:[L("Who can Ada see?","阿达看得见谁？","阿達見到邊個？"),L("The archive has marked five frames from the director’s recording. Each lit key saves one frame.","档案馆从导播的录像里标出了五帧画面。每按一次亮起的键，就能保存一帧。","檔案館喺導播段片度揀咗五格畫面。每撳一下着燈嘅掣，就可以留低一格。"),[4,0,3,1,2],
         'You save all five frames for the investigation. They show the other Ada watching the crew in our dressing room. The pictures stay private.',
         'You missed part of the video. You can hear the pause in Ada’s song, but you’ll need Yan to tell you what Ada saw.']
     };
@@ -185,7 +186,7 @@
       const label=part('[data-p="start"]'),grid=part('.pb-screen');
       grid.classList.toggle('live',live);
       grid.classList.toggle('frozen',!!s.paused);
-      part('.count').textContent=s.hits+L(" / 5 taps"," / 5 次"," / 5 次");
+      part('.count').textContent=pad(s.hits)+' / 05';
       part('.phase').textContent=free?L("Untimed","不限时","不限時"):s.paused?L("Paused · ","已暂停 · ","已暫停 · ")+(Math.ceil(s.left/100)/10).toFixed(1)+L(" s"," 秒"," 秒"):live?L("Live","计时中","計時中"):L("3 seconds","3秒","3秒");
       part('.pb-clock i').style.transform='scaleX('+((free||!s.active)?1:s.left/3000)+')';
       root.querySelectorAll('.pb-pad').forEach((el,i)=>{
@@ -196,12 +197,12 @@
         if(el.dataset.state===mode)return;
         el.dataset.state=mode;
         el.className='pb-pad '+(lit?'pb-lit':hit?'pb-done':'');
-        el.setAttribute('aria-label',L("Pad ","按键","按鍵")+(i+1)+(lit?L(", tap now","，马上点","，即刻撳"):hit?L(", held","，已按下","，撳咗"):''));
-        el.innerHTML=lit?'<b>✦</b><small>'+(i+1)+'</small>':hit?'✓':String(i+1)
+        el.setAttribute('aria-label',L("Key ","按键","按鍵")+(i+1)+(lit?L(", tap now","，马上点","，即刻撳"):hit?L(", held","，已按下","，撳咗"):''));
+        el.innerHTML='<span class="lens" aria-hidden="true">'+(lit?'✦':hit?'✓':i+1)+'</span>'
       });
       label.textContent=s.paused?L("Resume","继续","繼續"):live?L("Follow the star","跟着星号点","跟住粒星撳"):free?L("Begin untimed","开始 · 不限时","開始 · 不限時"):L("Begin · 3 seconds","开始 · 3秒","開始 · 3秒");
       label.disabled=live;
-      part('.pb-signal-note').textContent=s.paused?L("Your taps are saved. Resume when you’re ready.","刚才点的都算数。准备好再继续。","頭先撳過嘅都計。準備好先繼續。"):live?L("Pad ","按键","按鍵")+(activeTarget()+1)+L(" is lit.","亮了。","着咗。"):L("Tap the star or press the matching number key.","点星号，或按相应的数字键。","撳粒星，或者撳相應嘅數字鍵。");
+      part('.pb-signal-note').textContent=s.paused?L("Your taps are saved. Resume when you’re ready.","刚才点的都算数。准备好再继续。","頭先撳過嘅都計。準備好先繼續。"):live?L("Key ","按键","按鍵")+(activeTarget()+1)+L(" is lit.","亮了。","着咗。"):L("Tap the lit key. On a keyboard, keys 1–5 match the panel from left to right.","点亮起的按键，或按数字键1至5。","撳着燈嘅掣，或者用數字掣1至5。");
     }
     function drawTimer(){
       addDefault({hits:0,active:false});
@@ -216,10 +217,26 @@
         '<div class="pb-screen pb-'+id+'" tabindex="-1">'+
         row('<b class="count"></b>','<span class="phase pb-note"></span>')+
         '<div class="pb-clock" aria-hidden="true"><i></i></div>'+
-        grid(3,ary(9,i=>btn('tap'+i,String(i+1),'pb-pad',true)))+
+        '<div class="machine"><img alt="" width="764" height="508" src="art/'+id+'.webp">'+grid(5,ary(5,i=>btn('tap'+i,String(i+1),'pb-pad',true)))+'</div>'+
         btn('start',L("Begin","开始","開始"),'pb-next')+'</div><div role="status" class="pb-note pb-signal-note"></div>'+
         (!s.active?grid(1,btn('pace',free?L("Use the three-second timer","改为限时三秒","改做限時三秒"):L("Play without a timer","改为不限时","改做不限時"),'pb-rest')):'')));
       paintSignal();
+      // A slow image load should never spend the player's three seconds.
+      const face=part('.machine img'), trigger=part('[data-p="start"]');
+      const ready=()=>{
+        clearTimeout(imageWait);
+        if(dead||!face.isConnected)return;
+        if(!s.active||s.paused)face.parentElement.classList.toggle('offline-panel',!face.naturalWidth);
+        if(!s.active||s.paused)trigger.disabled=false;
+      };
+      trigger.disabled=true;
+      imageWait=setTimeout(ready,3500);
+      if(face.decode)face.decode().then(ready,ready);
+      else if(face.complete)ready();
+      else{
+        face.addEventListener('load',ready,{once:true});
+        face.addEventListener('error',ready,{once:true});
+      }
     }
     function playTimer(k,i){
       if(k==='pace'&&!s.active){
@@ -244,7 +261,7 @@
     function docket() {
       addDefault({doc:0,read:[0],q:-1,answer:-1});
       const docs=[
-        [L("Order","订单","訂單"),L("Saturday · Concert office","星期六 · 演唱会办公室","星期六 · 演唱會辦事處"),L("One tonne (1,000 kg) of ice for Ada Mui’s stage. Deliver to Gate C on Sunday. Bill the concert producer.","订冰一吨（1,000公斤），供梅雅达演唱会舞台使用。星期日送到C闸口，费用由演唱会制作人承担。","訂冰一噸（1,000公斤），供梅雅達演唱會舞台使用。星期日送到C閘口，演唱會製作人埋單。")],
+        [L("Order","订单","訂單"),L("Saturday · Concert office","星期六 · 演唱会办公室","星期六 · 演唱會辦事處"),L("One tonne (1,000 kg) of ice to build steps round Ada Mui’s piano. Deliver to Gate C on Sunday. Bill the concert producer.","订冰一吨（1,000公斤），用于在梅雅达的钢琴四周搭冰台阶。星期日送到C闸口，费用由演唱会制作人承担。","訂冰一噸（1,000公斤），用嚟圍住梅雅達部鋼琴砌樓梯。星期日送到C閘口，演唱會製作人埋單。")],
         [L("Notice","通知","通知"),L("Sunday · 11:45","星期日 · 11:45","星期日 · 11:45"),L("A cooling pipe burst at 11:40. The concert here in Hung Hom is off. Cancel all outstanding stage orders.","11:40，冷却水管爆裂。红磡这场演唱会取消。取消所有尚未交货的舞台订单。","11:40冷卻水喉爆裂。紅磡呢場演唱會取消。所有未交貨嘅舞台訂單一律取消。")],
         [L("Receipt","收货单","收貨單"),L("Sunday · 12:00 · Gate C","星期日 · 12:00 · C闸口","星期日 · 12:00 · C閘口"),L("Ice lorry on arrival 6,420 kg. On departure 5,420 kg. Signed Y.S. The space for “How was the ice used?” is blank.","送冰车进场重6,420公斤，离场重5,420公斤。签名栏写着“Y.S.”。“冰的实际用途”一栏空白。","送冰車入場重6,420公斤，離場重5,420公斤。簽名嗰欄寫住「Y.S.」。「啲冰用咗喺邊」嗰欄冇填。")]
       ];
@@ -316,7 +333,7 @@
         copy(dots[n],([x,y])=>suit===1?
           '<circle cx="'+x+'" cy="'+y+'" r="2.75" stroke="#255473" stroke-width="1.7" fill="none"/>':
           '<path d="M'+x+' '+(y-2.4)+'v4.8" stroke="#126457" stroke-width="3.5" stroke-linecap="round"/>');
-      return '<span class="pb-tile" aria-label="'+n+' '+suits[suit]+'">'+n+'<svg viewBox="0 0 24 24" aria-hidden="true">'+symbol+'</svg></span>';
+      return '<span class="pb-tile" aria-label="'+n+' '+suits[suit]+'">'+'<span class="denom">'+(suit===3?['','一','二','三','四','五','六','七','八','九'][n]:n)+'</span><svg viewBox="0 0 24 24" aria-hidden="true">'+symbol+'</svg></span>';
     }
     function melds(hand) {
       if (!hand.length) return true;
@@ -376,11 +393,11 @@
         L("Paz gets direct morning sun at his desk. Only the two windows on the east side face the sunrise.","晨光直射帕斯的工作台。只有东侧的两扇窗正对着日出。","朝早啲陽光直射柏斯張工作枱。得東面嗰兩隻窗向住日出。"),
         L("He has to stop recording every time the freight hoist moves past his window. It runs between units B and C.","每次吊货机经过窗前，他都得暂停录音。吊货机在B室和C室之间升降。","每次吊貨機經過個窗，佢都要停低唔錄住。部機喺B室同C室中間上落。")
       ];
-      render(board(L("Where does Paz work?","帕斯的录音棚在哪儿？","柏斯間錄音室喺邊？"),L("Check all three clues. Pick a window, then ring the intercom.","看完三条线索，选一扇窗，再按对讲机呼叫。","睇晒三條線索，揀一隻窗，再撳對講機。"),
+      render(board(L("Where does Paz work?","帕斯的录音棚在哪儿？","柏斯間錄音室喺邊？"),L("Use the three clues to find Paz’s window. Tap it, then ring the intercom.","看完三条线索，选一扇窗，再按对讲机呼叫。","睇晒三條線索，揀一隻窗，再撳對講機。"),
         choices([L("Garden","花园","花園"),L("Sunlight","阳光","陽光"),L("Hoist","吊货机","吊貨機")],s.clue,'clue',3)+
         '<div class="pb-sheet pb-hint" role="status">'+copy(hints,(v,i)=>'<span '+(i===s.clue?'':'aria-hidden="true" style="visibility:hidden"')+'>'+v+'</span>')+'</div>'+
         row(fine(L("← West","← 西","← 西")),fine(L("East →","东 →","東 →")))+
-        grid(4,ary(16,i=>btn('flat'+i,flat(i),'pb-window'+(i%4>=2?' pb-east':''),false,s.unit===i)))+
+        '<div class="facade">'+grid(4,ary(16,i=>btn('flat'+i,'<b>'+flat(i)+'</b>','pb-window'+(i%4>=2?' pb-east':''),false,s.unit===i)))+'</div>'+
         next(s.unit<0?L("Ring the studio","按录音棚门铃","撳錄音室門鐘"):L("Ring ","呼叫 ","撳門鐘 ")+flat(s.unit),s.unit===-1)));
     }
     const flat=i=>(8-Math.floor(i/4))+alphabet[i%4];
@@ -415,7 +432,7 @@
       const r=itinerary(),count=s.steps.filter(n=>n>=0).length;
       const issue=r.tight?L("Leave two minutes at each change.","每次转运要预留两分钟。","每次轉運要預兩分鐘。"):r.late?L("The clerk closes the file at 11:00.","办事员11:00封存案卷。","職員11:00封存檔案。"):r.cost>18?L("Over budget by HK$","超出预算HK$","超出預算HK$")+(r.cost-18)+L(".","。","。"):count===3?L("Both transfers fit.","两次转运都来得及。","兩次轉運都夠時間。"):count+L(" of 3 trips chosen"," / 3 段行程已选"," / 3 段行程已揀");
       render(board(L("Get the disc to Yan","把光盘送到阿欣手上","送隻光碟畀阿欣"),L("Choose one trip in each row. Paz’s sealed recording must reach Central <b>before 11:00</b>. Allow two minutes or more between trips. Your limit is <b>HK$18</b>.","每行选一个班次。帕斯封好的录音必须在<b>11:00之前</b>送到中环。每次转运至少预留两分钟。预算上限为<b>HK$18</b>。","每行揀一班。柏斯封好嘅錄音要喺<b>11:00之前</b>送到中環。每次轉運最少要預兩分鐘。最多用<b>HK$18</b>。"),
-        copy(legs,([name,cars],i)=>fine((i+1)+' · '+name)+
+        '<div class="sailing" aria-hidden="true"></div>'+copy(legs,([name,cars],i)=>fine((i+1)+' · '+name)+
           grid(3,copy(cars,([start,end,price],j)=>btn('leg'+(3*i+j),stack(hhmm(600+start),'↓ '+hhmm(600+end)+'<br>HK$'+price),'pb-square',false,s.steps[i]===j))))+
         '<div class="pb-sheet pb-meter" role="status">'+
           row('<b>HK$'+r.cost+' / 18</b>',s.steps[2]>=0?L("Arrive ","抵达时间 ","到達時間 ")+hhmm(600+legs[2][1][s.steps[2]][1]):L("Before 11:00","11:00前","11:00前"))+
@@ -452,9 +469,9 @@
       addDefault({said:[]});
       const q=s.said.length, last=q?talks[q-1][1][s.said[q-1]][1]:'';
       render(board(L("Will Yan sign?","阿欣肯签字吗？","阿欣肯唔肯簽名？"),L("Yan wants control over her statement and protection for the crew. Answer her three questions before you ask her to sign.","阿欣想自己决定证词怎么用，也想保护工人。先回答她的三个问题，再请她签字。","阿欣想自己決定份口供點用，亦想保障班工友。答晒佢三條問題，再請佢簽名。"),
-        fine(L("Yan So · ","苏欣 · ","蘇欣 · ")+Math.min(3,q+1)+' / 3')+
+        '<div class="tabletalk" style="--portrait:url(art/'+[65,68,65,208][q]+'.webp?story=8)">'+fine(L("Yan So · ","苏欣 · ","蘇欣 · ")+Math.min(3,q+1)+' / 3')+
         (last?'<div class="pb-reply" role="status">'+last+'</div>':'')+
-        (q<3?quote(talks[q][0]):'')+
+        (q<3?quote(talks[q][0]):'')+'</div>'+
         (q<3?grid(1,copy(talks[q][1],([text],i)=>btn('say'+i,wide(text)))):next(L("Ask Yan to sign","请阿欣签字","請阿欣簽名")))));
     }
     function playDeal(k,i) {
@@ -487,8 +504,11 @@
       render(board(L("Time for the crew","为工人争取发言时间","幫工友爭取發言時間"),L("Pick <b>three forecasts</b>. Reach <b>HK$11.50</b> or more and keep risk at or below <b>HK$7m</b>. Cold Front’s new lorry leases depend on the tour’s freight contract. If the tour is cancelled, the fund’s million shares fall to HK$6 each.","选<b>三项预测</b>，让股价达到<b>11.50港元</b>或以上，风险不超过<b>700万港元</b>。冷锋物流保住巡演货运合同，才会增租货车。巡演一旦取消，基金持有的100万股就会跌到每股6港元。","揀<b>三項預測</b>，推高股價到<b>11.50港元</b>或以上，風險唔好超過<b>700萬港元</b>。冷鋒物流保得住巡唱份貨運合約，先會租多幾架貨車。巡唱一取消，基金揸住嗰100萬股就會跌到每股6港元。"),
         paper(fine(L("Cold Front · Simulation only","冷锋物流 · 模拟交易","冷鋒物流 · 模擬交易"))+
           row(large(hk(price)),'<strong class="'+(stress>7?'pb-fail':'pb-good')+'">$'+(Locale.current?stress*100:stress)+L("m / $7m risk</strong>","万 / $700万风险上限</strong>","萬 / $700萬風險上限</strong>"))+
-          L("<div class=\"pb-bars\" role=\"img\" aria-label=\"Simulated prices ","<div class=\"pb-bars\" role=\"img\" aria-label=\"模拟股价 ","<div class=\"pb-bars\" role=\"img\" aria-label=\"模擬股價 ")+series.map(hk).join(', ')+'">'+
-          copy(series,v=>'<i style="height:'+Math.max(1,(v-770)/5.1)+'%"></i>')+'</div>'+
+          '<div class="exchange" role="img" aria-label="'+L("Simulated prices ","模拟股价 ","模擬股價 ")+series.map(hk).join(', ')+'">'+
+          '<svg viewBox="0 0 200 100" aria-hidden="true" preserveAspectRatio="none">'+
+          '<path d="M0 25H200" stroke="#fbf0ba" stroke-dasharray="4 5"/>'+
+          '<polyline fill="none" stroke="#ffb840" stroke-width="2.2" points="'+series.map((v,j)=>(4+j*38)+','+(100-(v-770)/5.1)).join(' ')+'"/>'+
+          copy(series,(v,j)=>'<circle fill="#fff5c0" cx="'+(4+j*38)+'" cy="'+(100-(v-770)/5.1)+'" r="2.4"/>')+'</svg></div>'+
           '<div class="pb-meter" role="status">'+
           row(L("<span>Loss if cancelled</span>","<span>取消时的损失</span>","<span>取消時嘅損失</span>"),'<b>HK$'+L(((price-600)/100).toFixed(2)+'m', (price-600)+'万', (price-600)+'萬')+'</b>')+
           '<span class="'+(stress>7?'pb-fail':'pb-note')+'">'+(stress>7?L("Over the risk limit. Swap a forecast.","超过风险上限。换一项预测。","超過風險上限。換一項預測。"):s.picks.length+L(" of 3 chosen. Tap again to remove."," / 3 项已选。再点一次可取消。"," / 3 項揀咗。再撳一次可以取消。"))+'</span></div>')+
@@ -519,7 +539,7 @@
     function trap() {
       addDefault({line:0,pin:-1});
       const route=links[s.line][1];
-      const track=(p,current)=>'<polyline fill="none" stroke="'+(current?'#ae3923':'#83928a')+'" stroke-width="'+(current?4:1.5)+'" vector-effect="non-scaling-stroke" points="'+pathPts(p)+'"/>';
+      const track=(p,current)=>'<polyline fill="none" stroke="'+(current?'#ffb947':'#7baba1')+'" stroke-width="'+(current?4:1.5)+'" vector-effect="non-scaling-stroke" points="'+pathPts(p)+'"/>';
       render(board(L("Where do the lines meet?","两条线在哪儿交汇？","兩條線喺邊度交匯？"),L("Tap each route to see its path. Pick one junction used by <b>Concert</b> from the other Hong Kong and <b>Local</b> from our stadium. Avoid the private <b>Payroll</b> route.","点选线路查看走向。找出另一个香港的<b>演唱会</b>线路与我们红馆的<b>本地</b>线路共用的接点。避开保密的<b>工资</b>专线。","撳每條線睇走向。揀一個兩邊都用嘅接點，一邊係另一個香港嘅<b>演唱會</b>，另一邊係我哋紅館嘅<b>本地</b>線。避開保密嘅<b>薪金</b>專線。"),
         choices(links.map(([n])=>n),s.line,'line',3)+
         msg(links[s.line][0]+' · '+route.split('').join(' → '))+
@@ -542,8 +562,7 @@
     function bell() {
       addDefault({felt:false});
       render(board(L("The tailor’s bell","裁缝的铃","裁縫個鐘"),L("A brass bell sits on a square of green felt. All five little lamps above it are lit. At the foot of the list inside the card, the tailor has written <b>PLEASE DO NOT RING.</b>","绿毡上放着一只铜铃。上方五盏小灯全亮着。裁缝在卡片内页的名单下写了四个字，<b>请勿按铃</b>。","塊綠氈上面放咗個銅鐘。上面五盞燈仔着晒。張卡入面，裁縫喺名單下面寫咗四個字，<b>請勿按鐘</b>。"),
-        L("<div class=\"pb-lamps\" aria-label=\"Five lamps, all lit\"><i></i><i></i><i></i><i></i><i></i></div>","<div class=\"pb-lamps\" aria-label=\"五盏灯全部亮着\"><i></i><i></i><i></i><i></i><i></i></div>","<div class=\"pb-lamps\" aria-label=\"五盞燈着晒\"><i></i><i></i><i></i><i></i><i></i></div>")+
-        btn('ring',L("Ring","按铃","撳鐘"),'pb-bell')+
+        '<div class="bench">'+btn('ring','<span>'+L("Ring","按铃","撳鐘")+'</span>','pb-bell')+'</div>'+
         (s.felt?paper(fine(L("Under the felt","绿毡下面","綠氈底"))+para(L("A wire connects the bell to the telephone switchboard. The tailor has pencilled a name beside the claims extension. <b>Kit Lau · Other Hong Kong</b>.","一根电线把铜铃接到了电话总机。理赔部分机旁边，裁缝用铅笔写着<b>刘杰 · 另一个香港</b>。","有條電線由個鐘駁到電話總機。理賠部分機隔籬，裁縫用鉛筆寫住<b>劉傑 · 另一個香港</b>。"))):
           grid(1,btn('felt',L("Lift the edge of the felt","掀起绿毡一角","揭起綠氈一角"))))+
         grid(1,btn('leave',L("Keep the bell silent","不按铃","唔撳鐘")))));
@@ -561,7 +580,7 @@
       render(board(L("The missing eight blocks","不见的八块冰","唔見咗嗰八磚冰"),L("Twelve blocks went to the dressing room. Could the concrete crew have used the other eight? Each crushed block supplied <b>50 kg</b> of water.","十二块冰送到了化妆间。混凝土班组用得完另外八块吗？每块冰打碎后能提供<b>50公斤</b>水。","十二磚冰送咗去化妝間。唧石屎嗰班師傅用唔用得晒另外八磚？每磚冰打碎之後有<b>50公斤</b>水。"),
         note(L("Subtract the water the meter recorded from the amount each batch needed. Use whole blocks to fill each gap.","每批的需水量减去水表读数。差多少水，就用整块冰补足。","每批要幾多水，減返水錶讀數。差幾多水，就用原磚冰補足。"))+
         copy(batches,([name,target,liquid],i)=>
-          '<div class="pb-ledger">'+name+L(" · Needed "," · 需水 "," · 要水 ")+target+L(" kg · Meter "," 公斤 · 水表 "," 公斤 · 水錶 ")+liquid+L(" kg"," 公斤"," 公斤")+
+          '<div class="pb-ledger"><span class="dial" aria-hidden="true"><i style="--angle:'+(s.blocks[i]*23-114)+'deg"></i></span>'+name+L(" · Needed "," · 需水 "," · 要水 ")+target+L(" kg · Meter "," 公斤 · 水表 "," 公斤 · 水錶 ")+liquid+L(" kg"," 公斤"," 公斤")+
           qty(name+L(" blocks","冰块","冰磚"),i,s.blocks[i],0,8-used+s.blocks[i])+'</div>')+
         paper(msg((8-used)+L(" blocks left · "," 块剩余 · 已分配 "," 磚未用 · 分咗 ")+(used*50)+L(" kg assigned"," 公斤"," 公斤")))+
         next(L("Check all three batches","核对三批用量","核對三批用量"),used!==8)));
@@ -585,6 +604,7 @@
       addDefault({frame:[-1,-1,-1]});
       render(board(L("Find noon on three clocks","三台录音机的正午","三部錄音機嘅正午"),L("Each recorder’s clock was wrong by a few minutes. All three recorded a time signal at <b>11:45</b>. Choose the time each clock showed at the noon line test, 15 minutes later.","三台录音机的时钟都差了几分钟。<b>11:45</b>，三台机器都录到了报时信号。15分钟后正午试线，各台机器分别显示几点？","三部錄音機個鐘都差咗幾分鐘。<b>11:45</b>，三部機都錄到報時訊號。過咗15分鐘，正午試線嗰陣，每部機顯示幾點？"),
         copy(reels,([name,offset,frames],i)=>paper(
+          '<div aria-hidden="true" class="deck-face"><i></i></div>'+
           row('<b>'+name+'</b>',L("<small>Signal at ","<small>报时时显示 ","<small>報時顯示 ")+hhmm(705+offset)+'</small>')+
           grid(3,copy(frames,(t,j)=>btn('frame'+(3*i+j),hhmm(t),'',false,s.frame[i]===j,name+' · '+hhmm(t))))))+
         next(L("Play the recordings together","同步播放三段录音","同步播三段錄音"),s.frame.includes(-1))));
@@ -609,7 +629,7 @@
       addDefault({amount:[-1,-1,-1]});
       const sum=s.amount.reduce((total,j,i)=>total+(j<0?0:amounts[i][j]),0);
       render(board(L("What does the producer owe?","制作人还欠多少？","製作人仲爭幾多錢？"),L("Each earned <b>HK$480</b> for applause. What is each group still owed? Count only money they received here for that job.","每人拍手该得<b>480港元</b>。每组还欠多少？只算本人在这边为拍手这份工作实收的钱。","每人拍手應收<b>480港元</b>。每組仲爭幾多？淨係計本人喺呢邊做拍手呢份工實收嘅錢。"),
-        copy(packet,([title,detail],i)=>paper(fine(title)+para(detail)+
+        '<div class="printer" aria-hidden="true"></div>'+copy(packet,([title,detail],i)=>paper(fine(title)+para(detail)+
           grid(3,copy(amounts[i],(v,j)=>btn('pay'+(3*i+j),'$'+nfmt(v),'',false,s.amount[i]===j,title+' · HK$'+nfmt(v))))))+
         msg(s.amount.includes(-1)?s.amount.filter(n=>n!==-1).length+L(" of 3 groups checked · HK$"," / 3 组已核对 · HK$"," / 3 組對咗 · HK$")+nfmt(sum)+L(" so far"," 暂计"," 暫計"):L("Still owed · HK$","尚欠 · HK$","仲爭 · HK$")+nfmt(sum))+
         next(L("Submit the six pay records","提交六人的工资记录","交六個人嘅出糧紀錄"),s.amount.includes(-1))));
@@ -664,7 +684,7 @@ const findingText=[
  ["The fare is HK$17. With two minutes for each transfer, the sealed recording is due at 10:53. You can play Yan the full recording before the hearing.","运费共HK$17。两次转运各留了两分钟，封好的录音预计10:53送达。听证会前，你能给阿欣放完整的录音了。","運費一共HK$17。兩次轉運各預咗兩分鐘，封好嘅錄音預計10:53送到。聆訊之前，你可以播成段錄音畀阿欣聽喇。"],
  [" carries private payroll records. The safety switch blocks your request. The map shows a connection, but you have no independent record of the time.","传输的是保密的工资记录。安全开关挡下了请求。图上看得见线路相连，但没有独立的接通时间记录。","傳送緊保密嘅薪金紀錄。安全掣截住咗你嘅要求。幅圖見到兩條線接得埋，但係冇獨立紀錄證明幾點接通。"],
  ["At junction F both lines opened at noon on Sunday. Room 204 had a connection to the other concert. You still need to find out what went on air.","星期日中午，两条线在F接点同时接通。204号化妆间连上了那边的演唱会。究竟播出了什么，还得查。","星期日中午，兩條線喺F接點同時接通。204號化妝間連上咗嗰邊場演唱會。究竟播咗乜，仲要查。"],
- ["Two blocks in the first batch, three in the second, three in the last. Those eight blocks supplied all 400 kg of missing water in the concrete.","第一批两块，第二批和第三批各三块。混凝土里少算的400公斤水，正好来自这八块冰。","第一批兩磚，第二、第三批各三磚。石屎入面差嗰400公斤水，啱啱就係呢八磚冰。"],
+ ["Two blocks in the first batch, three in the second, three in the last. Those eight blocks supplied all 400 kg of missing water in the concrete.","第一批两块，第二批和第三批各三块。配料单上的用水总量比水表读数多出400公斤，正好来自这八块冰。","第一批兩磚，第二、第三批各三磚。配方要用嘅水比水錶記低嘅多400公斤，啱啱就係呢八磚冰。"],
  ["The replay ended before you caught all five lights. The driver’s paperwork says 11:16 on Sunday. You still need a second source for that time.","录像放完了，你没能按完五盏灯。司机的单上写着星期日11:16。你还得找另一份记录核实。","段片播完，你未撳齊五盞燈。司機張單寫住星期日11:16。仲要搵多份紀錄對一對。"],
  ["The disc would reach Central at 11:01. The clerk seals the file at eleven sharp. Paz sends a phone copy that loses some of the quieter sounds.","光盘要到11:01才能送达中环。办事员十一点整就封存案卷了。帕斯发来手机版，有些细微的声音丢失了。","隻碟要11:01先送到中環。職員十一點正就封存檔案。柏斯傳咗一份去你手機，有啲好細嘅聲冇咗。"],
  ["You save all five frames for the investigation. They show the other Ada watching the crew in our dressing room. The pictures stay private.","你保存了五帧画面，留作调查用。那边的阿达正看着我们化妆间里的工人。画面不会公开。","你留低咗五格畫面做調查。嗰邊嘅阿達望住我哋化妝間入面班工友。啲畫面唔會公開。"],
