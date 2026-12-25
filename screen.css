@@ -179,10 +179,32 @@ p+p{margin-top:.72em}
  .titlepage .movie{gap:2.25vw}
  .titlepage .btn.primary{font-size:1.05rem}
 }
-.subtitle{position:absolute;bottom:0;left:0;color:var(--paper);font:550 .8rem/1.35 var(--body);letter-spacing:.05em;background:#0c2125e8;padding:9px 15px}
-.transport{position:absolute;z-index:2;top:62px;right:10px;background:#0c2125e8;color:#fffcf1;min-width:58px;min-height:44px;border-radius:4px;font-size:.85rem;letter-spacing:.03em}
-@media(min-width:670px) and (min-aspect-ratio:11/10){.transport{top:auto;bottom:10px;left:46%;right:auto}}
-@media(max-height:550px) and (orientation:landscape){.transport{top:auto;bottom:48px;left:auto;right:8px}}
+.shotstage{position:relative;min-height:0}
+.shotstage .canvas{max-height:100%}
+.transport{display:flex;align-items:center;gap:8px;position:absolute;bottom:6px;left:8px;min-height:44px;padding:0 12px;background:#071619e8;color:#fff9ed;border:1px solid #fff4dc7a;border-radius:5px;font:550 .85rem/1 var(--body);letter-spacing:.02em}
+.transport svg{width:18px;height:16px}
+.transport:hover,.shotChoice:hover{background:var(--ink)}
+.lightbox:has(.viewer)[open]{display:flex;flex-direction:column}
+.lightbox .viewer{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.lightbox .viewer .gallery{height:100%;min-height:0}
+.lightbox .viewer .gallery[hidden]{display:none}
+.lightbox .viewer .gallery img{width:100%;height:100%;color:var(--paper)}
+.shotList{display:grid;grid-template-columns:1fr 1fr;width:min(100%,740px);margin:auto;padding:10px 12px max(14px,env(safe-area-inset-bottom));gap:8px;color:var(--paper);line-height:1.3}
+.shotChoice{display:flex;align-items:center;gap:10px;text-align:left;border-radius:5px;padding:7px;border:1px solid #ffffff54;font-size:.92rem}
+.shotChoice[aria-pressed=true]{color:#ffe5c8;background:#16353a;border-color:#ffb27f;box-shadow:inset 0 -2px 0 #ffb27f}
+.lightbox .shotChoice img{width:70px;aspect-ratio:1.5;height:auto;object-fit:contain}
+.otherShot{margin:-12px 0 18px;border-bottom:1px solid var(--rule);font-size:.92rem}
+.otherShot summary{cursor:pointer;padding:12px 0;min-height:44px}
+@media(max-width:545px){
+ .shotChoice{flex-direction:column;justify-content:flex-start;gap:7px;text-align:center;font-size:.83rem}
+ .shotList{gap:6px;padding-inline:8px}
+}
+@media(max-height:480px){
+ .shotList{padding-top:4px;padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ .shotChoice{flex-direction:row;gap:5px;font-size:.82rem;padding:5px}
+ .lightbox .shotChoice img{width:48px}
+ .lightbox .dialogbar{padding-block:0}
+}
 .titlepage .foot button[aria-label]{justify-content:center}
 .titlepage .foot button[aria-label="Soundtrack"]{margin-left:auto}
 .score-level,.score-seek{display:flex;align-items:center;gap:10px;font-size:.91rem;line-height:1.3}
@@ -218,7 +240,7 @@ p+p{margin-top:.72em}
 #app .storytext+.storytext{margin-top:.8em}
 @media(max-width:350px){.resume-links,.story-tools{gap:6px}.story-tools .link,.resume-links .link{font-size:.87rem}}
 @media (orientation:portrait) and (max-height:690px){
- .opening .canvas :is(img,.sceneArt){max-height:28svh;object-fit:cover;object-position:center 53%}
+ .opening .canvas :is(img,.sceneArt){max-height:32svh;object-fit:contain}
  .opening .page{padding-top:14px;padding-bottom:8px}
  .opening .actions{margin-top:12px}
  .opening .story-tools{margin-top:0}
@@ -242,7 +264,7 @@ canvas.sceneArt{display:block;max-width:100%}
 .titlepage .foot [data-a=album]{margin-left:auto}
 :root[lang="zh-Hans"]{--body:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--serif:"Songti SC","STSong","Noto Serif CJK SC",var(--body)}
 :root[lang^=yue]{--body:"PingFang HK","Microsoft JhengHei","Noto Sans CJK HK","Noto Sans CJK TC",sans-serif;--serif:"Songti TC","Noto Serif CJK HK","Noto Serif CJK TC",var(--body)}
-:root:not([lang=en]) :is(h1,h2,h3,.mark,.btn,.tag,.pb-fine,.subtitle,.folio){letter-spacing:.025em}
+:root:not([lang=en]) :is(h1,h2,h3,.mark,.btn,.tag,.pb-fine,.folio){letter-spacing:.025em}
 :root:not([lang=en]) :is(h1,h2,h3){line-height:1.3}
 :root:not([lang=en]) :is(.storytext p,.dialogbody p,.page p,.pb-copy){line-height:1.78;line-break:strict}
 :root:not([lang=en]) .titlepage .copy .movie.han{line-height:1.1;font-weight:600;display:block;letter-spacing:.06em;margin:.2em 0 .25em}

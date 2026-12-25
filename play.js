@@ -87,7 +87,7 @@ function rewind(c){
 }
 function esc(x){return String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))}
 const paragraphs=x=>String(x).split('|').map(t=>'<p>'+esc(t)+'</p>').join('');
-const path=n=>'art/'+n+'.webp'+(n==='head'?'':n===159?'?story=10':'?story=8');
+const path=n=>'art/'+n+'.webp'+(n==='head'?'':[23,32,42,81,110,133,177,179,183,198,213,240].includes(n)?'?story=11':n===159?'?story=10':'?story=8');
 function scenePicture(c,p,f) {
  // A blank slip in the control room and a successful time check need different reactions.
  if(c===9&&p===5&&f.trap===false)return 260;
@@ -210,9 +210,11 @@ function paintScene(n){
 
 function frame(n,html,where,time,foot,progress,alt,extra=''){
  currentArt=n;
+ [time,where]=sceneHeader(n,time,where);
+ const pair=S.mode==='read'&&reels[n];
  return '<div class="shell '+extra+'"><div class="plate"><header class="top"><div class="where"><span class="clock">'+time+'</span><span class="mark">'+esc(where)+'</span></div><div class="right">'+
  tool('toggle:sound',opts.sound?'sound':'muted',opts.sound?L("Mute sound","静音","靜音"):L("Enable sound","开启声音","開聲"))+tool('journal','book',L("Casebook","调查手册","調查手冊"))+tool('menu','menu',L("Menu","菜单","選單"))+'</div></header>'+
- btn('zoom',sceneArt(n),'canvas',L("aria-label=\"View illustration · ","aria-label=\"放大插画 · ","aria-label=\"放大插畫 · ")+esc(plates[n]||alt)+'"')+
+ (pair?'<div class="shotstage">':'')+btn('zoom',sceneArt(n),'canvas',L("aria-label=\"View illustration · ","aria-label=\"放大插画 · ","aria-label=\"放大插畫 · ")+esc(plates[n]||alt)+'"')+(pair?shotButton()+'</div>':'')+
  '<div class="track"><i style="width:'+progress+L("%\"></i></div><div class=\"folio\"><em>The Noon Show</em><span>","%\"></i></div><div class=\"folio\"><em>午场</em><span>","%\"></i></div><div class=\"folio\"><em>午場</em><span>")+esc(foot)+'</span></div></div>'+
  '<div class="page"><section class="copy">'+html+'</section></div></div>'
 }
@@ -296,15 +298,14 @@ function scene(){
  return frame(n,mark(heading)+content,where,time,foot,chapterProgress,label,mode==='read'&&c===0&&p===0?'opening':'')
 }
 function leave(){
- releaseScene();stopReel();
+ releaseScene();
  if(cleanup)cleanup();cleanup=null;
 }
 function render(){
  leave();look();
  const warning=offline?L("Saving is unavailable in this browser. Keep this tab open.","这个浏览器无法保存进度。请保持当前页面打开。","呢個瀏覽器儲存唔到進度。請唔好閂呢個分頁。"):recovered?(S?L("Your last working save was restored.","已恢复上一次可用的存档。","已經還原上一次用到嘅存檔。"):L("The previous save was unreadable. Start a new investigation.","无法读取之前的存档。请重新调查。","之前嘅存檔讀唔到。請重新調查。")):'';
  app.innerHTML=(warning?'<div class="flag" role="status">'+warning+'</div>':'')+(isHome?home():scene());
- if(!isHome)paintScene(opts.still||S.mode!=='read'?currentArt:(reels[currentArt]?.[0]?.[0]??currentArt));
- runReel();
+ if(!isHome)paintScene(currentArt);
  if(!isHome&&S.mode==='challenge'){
    const id=games[S.c];
    const dispose=mountPuzzle($('#puzzle'),id,{state:S.task,relaxed:opts.relaxed,changePace:()=>toggle('relaxed'),sound:()=>cue('click'),save:t=>{S.task=t;save()},done:(pass,msg)=>{
@@ -427,10 +428,12 @@ function action(a){
  case 'recap':recap();return;
  case 'guide':
  show(L("How to play","游戏指南","點樣玩"),pic(8,'wide',plates[8])+head(L("Who should pay the crew?","工钱该由谁付？","邊個出糧畀班工友？"))+
- L("<p>You’re Kit Lau, an insurance investigator. A flood cancelled a concert at Hung Hom. By 4 pm, find out what 63 people did after the cancellation and who owes them money. The office needs your help with a tonne of ice that arrived after the show was cancelled. Only the three signal games have a real timer.</p><h3>Follow the evidence</h3><p>Read, ask questions and make your own decisions. A mistake changes the evidence you can rely on. You can keep investigating even if you get a puzzle wrong. Choose what to build at the pier to make up for missing evidence.</p><h3>Three brief signals</h3><p>After you start each signal, touch the five lit squares in succession within three seconds total. Use the number keys 1–9 from top left or turn the timer off before you begin. The clock pauses if you leave the game or open the menu. The other games have no deadline.</p><h3>Come back at any time</h3><p>Tap Story so far for a recap. Previous scene lets you reread without changing a decision. The book holds your evidence, portraits and chapter replays. Tap an illustration to enlarge it. In Settings, open Soundtrack to hear the music on its own. Progress saves in this browser. Clearing site data or using a different browser separates your saves.</p>","<p>你是保险调查员刘杰。红磡的一场演唱会因场馆进水而取消。下午4点前，你要查清演出取消后，63名工人做了什么，谁欠他们工钱。理赔部还想请你查一吨冰，演出取消后才送到的。只有三次信号挑战会实际倒计时。</p><h3>跟着证据查下去</h3><p>读故事，问问题，自己做决定。出了差错，能用的证据就会变。即使解错了谜题，调查也能继续。选好在码头开设哪些工作间，有助于补齐缺失的证据。</p><h3>三次信号挑战</h3><p>每次开始后，依次点中五个亮起的方格，五次合计限时三秒。也可以用数字键1–9，方格从左上角开始按行编号。想取消时限，可以在开始前关闭计时。切出游戏或打开菜单，倒计时就会暂停。其他谜题不限时。</p><h3>随时回来继续</h3><p>点“前情回顾”重温案情。点“上一幕”可以重读，不会改变之前的决定。在“调查手册”里可以查看证据和人物肖像，也能选择章节重玩。点插图可放大。在“设置”里打开“原声音乐”，可以单独听配乐。进度保存在当前浏览器中。清除网站数据会清掉存档，换浏览器则无法读取这里的存档。</p>","<p>你係保險調查員劉傑。紅磡有場演唱會因為場館水浸取消咗。下晝4點前，你要查清楚取消之後，63個工友做過啲乜，邊個爭佢哋工錢。理賠部仲想你查吓嗰噸冰，場騷取消咗先送到。成隻遊戲得三次訊號挑戰會真係倒數。</p><h3>跟住證據查落去</h3><p>睇故事、問問題，自己做決定。行錯一步，手上用得着嘅證據就會唔同。就算解錯謎題，都可以繼續查。喺碼頭揀啱工作間開張，可以幫你補返欠咗嘅證據。</p><h3>三次訊號挑戰</h3><p>每次開始之後，跟次序撳中五個着燈嘅方格，五吓加埋限時三秒。亦可以用數字掣1–9，方格由左上角開始，逐行數落去。唔想限時，可以喺開始前熄咗計時。切去第二個畫面或者打開選單，倒數就會暫停。其他謎題冇時限。</p><h3>隨時返嚟繼續</h3><p>撳「前情提要」重溫案情。撳「上一幕」可以睇多次，之前嘅決定唔會變。喺「調查手冊」可以睇證據、人物肖像，仲可以揀章節重玩。撳幅插圖就可以放大。喺「設定」打開「原聲音樂」，可以淨係聽配樂。進度儲存喺而家呢個瀏覽器。清除網站資料會清埋存檔，轉用第二個瀏覽器就讀唔到呢度嘅存檔。</p>")+acts(btn('menu',L("Settings","设置","設定"))+go(L("Back","返回","返回"),'close')));return;
+ L("<p>You’re Kit Lau, an insurance investigator. A flood cancelled a concert at Hung Hom. By 4 pm, find out what 63 people did after the cancellation and who owes them money. The office needs your help with a tonne of ice that arrived after the show was cancelled. Only the three signal games have a real timer.</p><h3>Follow the evidence</h3><p>Read, ask questions and make your own decisions. A mistake changes the evidence you can rely on. You can keep investigating even if you get a puzzle wrong. Choose what to build at the pier to make up for missing evidence.</p><h3>Three brief signals</h3><p>After you start each signal, touch the five lit squares in succession within three seconds total. Use the number keys 1–9 from top left or turn the timer off before you begin. The clock pauses if you leave the game or open the menu. The other games have no deadline.</p><h3>Come back at any time</h3><p>Tap Story so far for a recap. Previous scene lets you reread without changing a decision. The book holds your evidence, portraits and chapter replays. Tap an illustration to enlarge it. Where you see “2 shots”, tap to see the other view. Switch between them at your own pace. In Settings, open Soundtrack to hear the music on its own. Progress saves in this browser. Clearing site data or using a different browser separates your saves.</p>","<p>你是保险调查员刘杰。红磡的一场演唱会因场馆进水而取消。下午4点前，你要查清演出取消后，63名工人做了什么，谁欠他们工钱。理赔部还想请你查一吨冰，演出取消后才送到的。只有三次信号挑战会实际倒计时。</p><h3>跟着证据查下去</h3><p>读故事，问问题，自己做决定。出了差错，能用的证据就会变。即使解错了谜题，调查也能继续。选好在码头开设哪些工作间，有助于补齐缺失的证据。</p><h3>三次信号挑战</h3><p>每次开始后，依次点中五个亮起的方格，五次合计限时三秒。也可以用数字键1–9，方格从左上角开始按行编号。想取消时限，可以在开始前关闭计时。切出游戏或打开菜单，倒计时就会暂停。其他谜题不限时。</p><h3>随时回来继续</h3><p>点“前情回顾”重温案情。点“上一幕”可以重读，不会改变之前的决定。在“调查手册”里可以查看证据和人物肖像，也能选择章节重玩。点插图可放大。点“两幅画面”可以查看另一幅，随时切换。在“设置”里打开“原声音乐”，可以单独听配乐。进度保存在当前浏览器中。清除网站数据会清掉存档，换浏览器则无法读取这里的存档。</p>","<p>你係保險調查員劉傑。紅磡有場演唱會因為場館水浸取消咗。下晝4點前，你要查清楚取消之後，63個工友做過啲乜，邊個爭佢哋工錢。理賠部仲想你查吓嗰噸冰，場騷取消咗先送到。成隻遊戲得三次訊號挑戰會真係倒數。</p><h3>跟住證據查落去</h3><p>睇故事、問問題，自己做決定。行錯一步，手上用得着嘅證據就會唔同。就算解錯謎題，都可以繼續查。喺碼頭揀啱工作間開張，可以幫你補返欠咗嘅證據。</p><h3>三次訊號挑戰</h3><p>每次開始之後，跟次序撳中五個着燈嘅方格，五吓加埋限時三秒。亦可以用數字掣1–9，方格由左上角開始，逐行數落去。唔想限時，可以喺開始前熄咗計時。切去第二個畫面或者打開選單，倒數就會暫停。其他謎題冇時限。</p><h3>隨時返嚟繼續</h3><p>撳「前情提要」重溫案情。撳「上一幕」可以睇多次，之前嘅決定唔會變。喺「調查手冊」可以睇證據、人物肖像，仲可以揀章節重玩。撳幅插圖就可以放大。撳「兩幅畫面」就睇到另一幅，想幾時轉都得。喺「設定」打開「原聲音樂」，可以淨係聽配樂。進度儲存喺而家呢個瀏覽器。清除網站資料會清埋存檔，轉用第二個瀏覽器就讀唔到呢度嘅存檔。</p>")+acts(btn('menu',L("Settings","设置","設定"))+go(L("Back","返回","返回"),'close')));return;
  case 'archives':
  show(L("Reading room","阅览室","閱覽室"),head(L("The city underneath","故事背后的城市","故事背後嘅城市"))+L("<p>The Noon Show · 午場 is an original story about a cancelled concert and a disputed day’s pay. The setting and people are fictional. The following notes include discoveries from the later chapters.</p>","<p>《午场》讲的是一场取消的演唱会和一天工钱引发的争议。故事为原创，背景及人物均属虚构。以下笔记会透露后续章节的调查结果。</p>","<p>《午場》係一個原創故事，講一場取消咗嘅演唱會，同一日工錢引起嘅爭拗。故事背景同人物純屬虛構。以下筆記會透露後面幾章查到嘅嘢。</p>")+$('#reading'+(Locale.current||'')).innerHTML+L("<h3>Production</h3><p>Story, design and programming by ChatGPT. Original illustrations created with OpenAI image generation. The original score, environmental sounds and effects were generated with Sound. Listen to all 18 tracks in Settings. All game assets run locally in the browser. No microphone, location, trading or account access.</p>","<h3>制作名单</h3><p>故事、设计与程序由ChatGPT创作。原创插图使用OpenAI图像生成工具绘制。原创配乐、环境声和音效由Sound生成。在“设置”里可以听到全部18首配乐。游戏素材均在浏览器本地运行。游戏不会使用麦克风、获取位置、执行交易或访问账户。</p>","<h3>製作名單</h3><p>故事、設計同程式由ChatGPT創作。原創插圖用OpenAI圖像生成工具繪製。原創配樂、環境聲同音效由Sound生成。喺「設定」可以聽齊18首配樂。所有遊戲素材都喺瀏覽器本機運行。遊戲唔會用你支咪、讀取你嘅位置、進行交易或者存取戶口資料。</p>")+acts(link('close',L("Close reading room","关闭阅览室","離開閱覽室"))));return;
- case 'zoom':show($('.where .mark').textContent,btn('close',pic(sceneNumber,'',plates[sceneNumber]),'gallery',L("aria-label=\"Close illustration · ","aria-label=\"关闭插图 · ","aria-label=\"關閉插圖 · ")+esc(plates[sceneNumber])+'"'),true);return;
+ case 'shots':return showShots(i);
+ case 'zoom':if(S.mode==='read'&&reels[currentArt])return showShots(0);
+ show($('.where .mark').textContent,btn('close',pic(sceneNumber,'',plates[sceneNumber]),'gallery',L("aria-label=\"Close illustration · ","aria-label=\"关闭插图 · ","aria-label=\"關閉插圖 · ")+esc(plates[sceneNumber])+'"'),true);return;
  case 'cast':
  {let [name,age,job,,bio]=cast[i];show(L("People","人物","人物"),pic(i,'wide',name)+head(name)+mark(age+'   /   '+job+'   /   '+trait(i,f))+paragraphs(bio)+acts(link('people',L("View all portraits","查看全部肖像","睇晒所有肖像"))));return}
  case 'people':
@@ -444,9 +447,9 @@ function action(a){
  show(L("Casebook","调查手册","調查手冊"),head(L("Your route","调查路线","調查路線"))+story.slice(0,S.c+1).map((h,k)=>line('contents:'+k,pad(k+1)+' &nbsp; '+h.title,h.place,h.time)).join('')+acts(link('journal',L("Return to casebook","返回调查手册","返調查手冊"))));return;
  case 'contents':contents(i);return;
  case 'read':
- {let [t,prose]=story[i].pages[j];show(story[i].place,pic(scenePicture(i,j,f),'wide',t)+head(t)+sceneText(i,j,prose,f,S.build)+acts((j<8&&(i<S.c||j<S.p)?btn('read:'+i+'-'+(j+1),L("Read next","下一幕","下一幕")):'')+go(L("Return to game","返回游戏","返遊戲"),'close')+(j?link('read:'+i+'-'+(j-1),L("Read previous","上一幕","上一幕")):'')+link('contents:'+i,L("Chapter index","章节目录","章節目錄"))));return}
+ {let [t,prose]=story[i].pages[j];const n=scenePicture(i,j,f),stamp=sceneHeader(n,story[i].time,story[i].place);show(stamp.join(' · '),pic(n,'wide',t)+replayShot(n)+head(t)+sceneText(i,j,prose,f,S.build)+acts((j<8&&(i<S.c||j<S.p)?btn('read:'+i+'-'+(j+1),L("Read next","下一幕","下一幕")):'')+go(L("Return to game","返回游戏","返遊戲"),'close')+(j?link('read:'+i+'-'+(j-1),L("Read previous","上一幕","上一幕")):'')+link('contents:'+i,L("Chapter index","章节目录","章節目錄"))));return}
  case 'branch':
- {let q=story[i].pages.find(q=>q[2]?.choices)[2].choices,k=q.findIndex(x=>f[x[1]]);show(L("Your decision","你的决定","你嘅決定"),pic(branches[i]+k,'wide',q[k][0])+head(q[k][0])+paragraphs(phrase(q[k][2],f))+acts(link('contents:'+i,L("Chapter index","章节目录","章節目錄"))));return}
+ {let q=story[i].pages.find(q=>q[2]?.choices)[2].choices,k=q.findIndex(x=>f[x[1]]);show(sceneHeader(branches[i]+k,story[i].time,story[i].place).join(' · '),pic(branches[i]+k,'wide',q[k][0])+head(q[k][0])+paragraphs(phrase(q[k][2],f))+acts(link('contents:'+i,L("Chapter index","章节目录","章節目錄"))));return}
  case 'evidence':
  show(L("Casebook","调查手册","調查手冊"),head(L("Evidence","证据","證據"))+
  (S.mode==='closed'?'<div class="details"><b>'+L("Sunday’s pay","星期日的工资","星期日份糧")+'</b>'+paragraphs(payrollFinding(S))+'</div>':'')+
@@ -495,6 +498,9 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('textarea,input'))return;
+ if(panel.open&&panel.querySelector('.viewer')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault();const i=Number(e.key==='ArrowRight');showShots(i);panel.querySelectorAll('.shotChoice')[i].focus({preventScroll:true});return
+ }
  if(!panel.open&&e.key==='Escape'){e.preventDefault();menu();return}
  if(!panel.open&&e.key==='ArrowRight'){
   const btn=app.querySelector('[data-a="next"],[data-a="ep"]');if(btn){e.preventDefault();btn.click()}
