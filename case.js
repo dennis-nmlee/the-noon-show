@@ -222,7 +222,11 @@ function endingWhy(s){
  case 7:account=liveReason(s)+' '+(f.engineerCredit?L("You gave Paz an engineering credit. That helped him pitch the tram show.","你为帕斯署了录音师的名。这帮他争取到了电车演出的机会。","你畀柏斯以錄音師身份署名，幫佢爭取到喺電車做騷嘅機會。"):f.unit?L("At 7C you saw both reels before Paz put them away. You could vouch for his work without naming him in the original file.","在7C室，帕斯收起两盘录音带前，你都看见了。即使最初的案卷上没有他的名字，你也能证明是他做的录音。","喺7C室，柏斯收埋嗰兩卷帶之前，你兩卷都見過。就算原本份檔案冇佢個名，你都可以證明係佢錄嘅。"):L("Paz could still record the tram show with the equipment you installed at the pier.","有你在码头添置的设备，帕斯还是能录下电车上的演出。","有你喺碼頭添置嘅器材，柏斯仲可以錄低電車嗰場騷。"))+L(" It earned a new fee. Sunday’s claim is still open.","这场演出另有一份酬劳。星期天的索赔仍未结案。","呢場騷另外有錢收。星期日單索償仲未結案。");break;
  case 8:account=liveReason(s)+L(" The producer paid the archive for the repeat. The crew still have to recover Sunday’s wages.","制作人把重播费付给了资料库。星期天的工资，工人们还得继续追讨。","製作人將重播費畀咗資料庫。星期日份糧，班工友仲要繼續追。");break;
  }
- return [!f.audit&&r.paper?L("The wage desk verified the six disputed slips.","工资核对处核实了六张有争议的工资单。","核薪處對清楚六張有爭議嘅糧單。"):'',account,roomEffect(s),reviewReason(s)].filter(Boolean).join(L(' ', '', ''))
+ // Keep the camera inquiry with the consequences so it never interrupts a scene.
+ const inquiry=s.end===0?'':f.coSign?
+  L("You signed the camera report with Yan. At the inquiry you sat beside her. She lost one show and you lost your next assignment.","你和阿欣在摄像报告上联署。调查会上，你就坐在她身边。她丢了一场演出，你丢了下一个案子。","你同阿欣一齊簽咗份攝錄報告。開調查會嗰日，你坐喺佢隔籬。佢冇咗一場騷，你就冇咗下一單案。"):
+  L("You filed separate reports. Yan faced the camera inquiry alone. She kept her job but lost the next tour.","你们各自交了报告。阿欣独自面对摄像机一事的调查。她保住了工作，却丢了下一轮巡演。","你哋各自交咗份報告。阿欣要自己一個交代攝錄機件事。份工保得住，不過下次巡唱冇佢份。");
+ return [!f.audit&&r.paper?L("The wage desk verified the six disputed slips.","工资核对处核实了六张有争议的工资单。","核薪處對清楚六張有爭議嘅糧單。"):'',account,roomEffect(s),reviewReason(s)].filter(Boolean).join(L(' ', '', ''))+(inquiry?L(' ','','')+inquiry:'')
 }
 // A replacement can support the Sunday claim or a live link. A wider audit
 // still requires the originals, so list missing originals independently.
@@ -294,8 +298,6 @@ function recap(){
 function finalScene(s,text){
  if(s.end===0)return text;
  const f=s.flags;
- const tour=f.coSign?L("At the camera inquiry a few days later, you sit beside Yan. She loses one show and you lose your next assignment.","几天后，调查摄像机使用情况时，你坐在阿欣身旁。她丢了一场演出，你丢了下一个案子。","幾日後，調查攝錄機件事嗰陣，你坐喺阿欣隔籬。佢冇咗一場騷，你就冇咗下一單案。"):L("A few days later, Yan has to answer for the camera alone. She keeps her job but loses the next tour.","几天后，阿欣独自面对摄像机一事的调查。她保住了工作，却丢了下一轮巡演。","幾日後，阿欣要自己一個交代攝錄機件事。份工保得住，不過下次巡唱冇佢份。");
- if(s.ep===0)return text+'|'+tour;
  if(s.ep!==3)return text;
  if(s.end===4||s.end===6){
    const bridge=f.ownFault?L("Yan waits outside for you after work.","下班后，阿欣在外面等你。","收工之後，阿欣喺出面等你。"): L("After work you wait outside the theatre for her. When she sees you, she slows her step so you can catch up.","下班后，你在剧场外等她。她看见你，放慢脚步，让你赶上来。","收工之後，你喺劇院出面等佢。佢見到你，放慢腳步，等你追上嚟。");

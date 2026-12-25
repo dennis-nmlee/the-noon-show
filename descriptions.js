@@ -220,7 +220,7 @@ let plates; Locale.bind(()=>{plates=[
  L("A printer sets individual pieces of metal type with tweezers under a brass lamp.","铜灯下，排字工用镊子一枚枚排好金属活字。","銅燈下面，排字師傅用鉗仔逐粒排好金屬活字。"),
  L("A shutter comes down while the queue of stagehands still stretches along the concourse.","卷闸落下，等候的舞台工人还在大厅里排着长队。","捲閘落緊，等候嘅舞台工友仲喺大堂排晒長龍。"),
  L("Nisha writes behind a half-drawn blind above neat bundles of folded papers.","半放下的百叶帘后，妮莎在一叠叠折好的文件上方写字。","百葉簾放低咗一半，妮莎喺後面寫字，枱面啲文件摺好疊得齊齊整整。"),
- L("Yan opens the doors to a long banquet table beside windows overlooking the harbour.","阿欣拉开宴会厅的双扇门。长桌沿窗摆开，窗外是维港。","阿欣拉開宴會廳兩道門。長枱沿住成排窗擺，望出去就係維港。"),
+ L("Yan opens the doors to a long banquet table beside windows overlooking the harbour.","阿欣推开宴会厅的双扇门。长桌沿窗摆开，窗外是维港。","阿欣推開宴會廳兩道門。長枱沿住成排窗擺，望出去就係維港。"),
  L("A white envelope sits under a single light on an empty rostrum.","空荡荡的讲台上，一盏灯照着一只白信封。","冇人嘅講台上面，一盞燈照住個白信封。"),
  L("Paz and Rook help the crew build a stage in the floodlit arena.","场馆里泛光灯大亮，帕斯和阿珞帮工人们搭舞台。","場館啲射燈開晒，柏斯同阿珞幫班工友搭緊舞台。"),
  L("Microphones line the open top deck of a tram by the water.","海边的电车上，敞篷上层排满麦克风。","海旁架電車上層開篷，排滿一支支咪。"),
