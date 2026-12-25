@@ -1,7 +1,7 @@
 'use strict';
 // The score follows the current scene. The player's place in the story never depends on playback.
 const Score=(()=>{
- const tracks={"main":["An Empty House",99],"ice":["Five Teeth",92],"brine":["The Feather",62],"pier":["Three Ferry Bays",78],"tiles":["Under the Flyover",84],"booth":["Room Tone",56],"harbour":["Facing the Stern",61],"yan":["A Table Above the Street",97],"market":["The Price of Shade",88],"peak":["An Inclination",101],"wire":["One Pair Spare",92],"tunnel":["Six Floors Below",91],"reel":["The Seventh Count",102],"feed":["The Reverse Angle",105],"ruling":["One Signature",95],"afterglow":["A Place in the Credits",112],"night":["Last Cabin",97],"mirror":["The Other Side of the Glass",30]};
+ let tracks; Locale.bind(()=>{tracks={"main":[L("An Empty House","空场","空場"),99],"ice":[L("Five Teeth","五齿","五齒"),92],"brine":[L("The Feather","羽毛","羽毛"),62],"pier":[L("Three Ferry Bays","三个渡轮泊位","三個渡輪泊位"),78],"tiles":[L("Under the Flyover","天桥底下","天橋底"),84],"booth":[L("Room Tone","录音室的底噪","錄音室底噪"),56],"harbour":[L("Facing the Stern","面向船尾","望住船尾"),61],"yan":[L("A Table Above the Street","临街的楼上桌位","樓上臨街嗰張枱"),97],"market":[L("The Price of Shade","树荫的价格","樹蔭值幾錢"),88],"peak":[L("An Inclination","斜坡","斜路"),101],"wire":[L("One Pair Spare","备用线对","後備線對"),92],"tunnel":[L("Six Floors Below","地下六层","地底六層"),91],"reel":[L("The Seventh Count","第七拍","第七拍"),102],"feed":[L("The Reverse Angle","反打镜头","反打鏡頭"),105],"ruling":[L("One Signature","一个签名","一個簽名"),95],"afterglow":[L("A Place in the Credits","字幕里的一席之地","字幕留位"),112],"night":[L("Last Cabin","末班缆车","尾班纜車"),97],"mirror":[L("The Other Side of the Glass","玻璃那头","玻璃嗰邊"),30]}});
  const list=Object.keys(tracks),duration=list.reduce((n,k)=>n+tracks[k][1],0);
  const covers=[117,22,31,255,35,50,59,64,72,81,86,108,122,126,137,235,251,233];
  const chapters=[
@@ -170,22 +170,22 @@ const Score=(()=>{
   settings.enabled=!settings.enabled;store();sync()
  }
  function volumeControl(){
-  return '<label class="score-level"><span>Music volume</span><output>'+settings.level+'%</output><input type="range" min="0" max="100" step="1" value="'+settings.level+'" data-score-level aria-label="Music volume"></label>'
+  return L("<label class=\"score-level\"><span>Music volume</span><output>","<label class=\"score-level\"><span>音乐音量</span><output>","<label class=\"score-level\"><span>音樂音量</span><output>")+settings.level+'%</output><input type="range" min="0" max="100" step="1" value="'+settings.level+L("\" data-score-level aria-label=\"Music volume\"></label>","\" data-score-level aria-label=\"音乐音量\"></label>","\" data-score-level aria-label=\"音樂音量\"></label>")
  }
  function musicInfo(){
-  return !opts.sound?'Master sound is off':!settings.enabled?'Keep the city sounds and effects':settings.level===0?'Volume is at zero':failed?'Playback interrupted. Try the soundtrack again.':!isHome&&order[idx]?'Now scoring · '+tracks[order[idx]][0]:'Follows the story and your decisions';
+  return !opts.sound?L("Master sound is off","总声音已关闭","已經靜音"):!settings.enabled?L("Keep the city sounds and effects","保留环境声和音效","保留環境聲同音效"):settings.level===0?L("Volume is at zero","音量为零","音量係零"):failed?L("Playback interrupted. Try the soundtrack again.","播放中断。请再试一次。","播放中斷。請再試一次。"):!isHome&&order[idx]?L("Now scoring · ","正在播放 · ","播放緊 · ")+tracks[order[idx]][0]:L("Follows the story and your decisions","配乐随剧情和你的决定而变化","配樂跟住劇情同你嘅決定變化");
  }
  function controls(){
   const info=musicInfo();
-  return btn('toggle:music','<span><strong>Music</strong><small data-score-info>'+esc(info)+'</small></span><span class="tag '+(settings.enabled?'on':'')+'">'+(settings.enabled?'On':'Off')+'</span>','line','aria-pressed="'+settings.enabled+'"')+
-  volumeControl()+line('album','Soundtrack','Listen to the full score',list.length+' tracks')
+  return btn('toggle:music',L("<span><strong>Music</strong><small data-score-info>","<span><strong>音乐</strong><small data-score-info>","<span><strong>音樂</strong><small data-score-info>")+esc(info)+'</small></span><span class="tag '+(settings.enabled?'on':'')+'">'+(settings.enabled?L("On","开","開"):L("Off","关","關"))+'</span>','line','aria-pressed="'+settings.enabled+'"')+
+  volumeControl()+line('album',L("Soundtrack","原声音乐","原聲音樂"),L("Listen to the full score","欣赏完整配乐","聽晒全套配樂"),list.length+L(" tracks"," 首"," 首"))
  }
  function stamp(){
   if(!view)return;
   const time=panel.querySelector('[data-elapsed]'),pos=panel.querySelector('[data-score-pos]');
   if(!time||!pos)return;
   const id=preview||order[idx]||'main',t=preview&&current&&playingAs==='album'?current.audio.currentTime:0;
-  time.textContent=format(t)+' / '+format(tracks[id][1]);pos.max=tracks[id][1];pos.value=Math.min(t,tracks[id][1]);pos.disabled=!preview;pos.setAttribute('aria-valuetext',format(t)+' of '+format(tracks[id][1]))
+  time.textContent=format(t)+' / '+format(tracks[id][1]);pos.max=tracks[id][1];pos.value=Math.min(t,tracks[id][1]);pos.disabled=!preview;pos.setAttribute('aria-valuetext',format(t)+L(" of "," / "," / ")+format(tracks[id][1]))
  }
  function update(){
   if(!view){
@@ -201,26 +201,26 @@ const Score=(()=>{
    panel.querySelector('.now img').src=path(covers[i])
   }
   const note=panel.querySelector('[data-status]');
-  note.textContent=!opts.sound?'Master sound is off':!settings.enabled?'Music is off':settings.level===0?'Raise the volume to listen':failed?'Unable to play. Tap to retry.':!preview?list.length+' tracks · '+format(duration):'Track '+pad(i+1)+' / '+list.length+(held?' · Paused':'');
+  note.textContent=!opts.sound?L("Master sound is off","总声音已关闭","已經靜音"):!settings.enabled?L("Music is off","音乐已关闭","音樂已關閉"):settings.level===0?L("Raise the volume to listen","调高音量即可收听","較大聲就聽到"):failed?L("Unable to play. Tap to retry.","无法播放，点按重试。","播唔到，撳一下再試。"):!preview?list.length+L(" tracks · "," 首 · "," 首 · ")+format(duration):L("Track ","曲目 ","曲目 ")+pad(i+1)+' / '+list.length+(held?L(" · Paused"," · 已暂停"," · 已暫停"):'');
   const b=panel.querySelector('[data-a="playScore"]');
-  b.textContent=!opts.sound||!settings.enabled?'Enable sound':failed?'Retry':busy?'Pause':held?'Resume':'Play';
+  b.textContent=!opts.sound||!settings.enabled?L("Enable sound","开启声音","開聲"):failed?L("Retry","重试","再試"):busy?L("Pause","暂停","暫停"):held?L("Resume","继续播放","繼續播放"):L("Play","播放","播放");
   b.disabled=settings.level===0&&!busy&&opts.sound&&settings.enabled;
   panel.querySelectorAll('.song').forEach(e=>{
    const selected=e.dataset.a==='listen:'+id&&!!preview;
    e.setAttribute('aria-pressed',String(selected));e.querySelector('.song-no').textContent=selected&&busy?'Ⅱ':e.dataset.no;
-   e.setAttribute('aria-label',(selected&&busy?'Pause ':'Play ')+tracks[e.dataset.a.slice(7)][0]);
+   e.setAttribute('aria-label',(selected&&busy?L("Pause ","暂停 ","暫停 "):L("Play ","播放 ","播放 "))+tracks[e.dataset.a.slice(7)][0]);
    e.disabled=muted()
   });
   panel.querySelectorAll('.skip').forEach(e=>e.disabled=muted());stamp()
  }
  function album(){
   view=true;
-  const rows=list.map((k,i)=>btn('listen:'+k,'<span class="song-no">'+pad(i+1)+'</span><span>'+tracks[k][0]+'</span><small>'+format(tracks[k][1])+'</small>','song','data-no="'+pad(i+1)+'" aria-label="Play '+esc(tracks[k][0])+'"')).join('');
-  show('Original soundtrack','<section class="album"><div class="turntable">'+
+  const rows=list.map((k,i)=>btn('listen:'+k,'<span class="song-no">'+pad(i+1)+'</span><span>'+tracks[k][0]+'</span><small>'+format(tracks[k][1])+'</small>','song','data-no="'+pad(i+1)+L("\" aria-label=\"Play ","\" aria-label=\"播放 ","\" aria-label=\"播放 ")+esc(tracks[k][0])+'"')).join('');
+  show(L("Original soundtrack","原创配乐","原創配樂"),'<section class="album"><div class="turntable">'+
    '<div class="now"><img alt=""><div><small data-status></small><h2 data-title aria-live="polite"></h2></div></div>'+
-   '<div class="score-seek"><input type="range" min="0" step="0.1" value="0" data-score-pos aria-label="Track position"><span data-elapsed></span></div>'+
-   '<div class="deck">'+btn('skip:0','Previous','btn skip')+btn('playScore','Play','btn primary')+btn('skip:1','Next','btn skip')+'</div></div>'+
-   volumeControl()+'<p class="small">Play any track. Close to return to the story.</p><div class="songs">'+rows+'</div>'+acts(link('menu','Back to settings'))+'</section>');
+   L("<div class=\"score-seek\"><input type=\"range\" min=\"0\" step=\"0.1\" value=\"0\" data-score-pos aria-label=\"Track position\"><span data-elapsed></span></div>","<div class=\"score-seek\"><input type=\"range\" min=\"0\" step=\"0.1\" value=\"0\" data-score-pos aria-label=\"播放进度\"><span data-elapsed></span></div>","<div class=\"score-seek\"><input type=\"range\" min=\"0\" step=\"0.1\" value=\"0\" data-score-pos aria-label=\"播放進度\"><span data-elapsed></span></div>")+
+   '<div class="deck">'+btn('skip:0',L("Previous","上一首","上一首"),'btn skip')+btn('playScore',L("Play","播放","播放"),'btn primary')+btn('skip:1',L("Next","下一首","下一首"),'btn skip')+'</div></div>'+
+   volumeControl()+L("<p class=\"small\">Play any track. Close to return to the story.</p><div class=\"songs\">","<p class=\"small\">选择曲目试听。关闭后回到故事。</p><div class=\"songs\">","<p class=\"small\">揀首歌試聽。閂咗就返到故事。</p><div class=\"songs\">")+rows+'</div>'+acts(link('menu',L("Back to settings","返回设置","返設定")))+'</section>');
   update()
  }
  function play(id){

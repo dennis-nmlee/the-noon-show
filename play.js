@@ -102,9 +102,9 @@ const strip=(a)=>'<div class="strip">'+a.map(n=>pic(n)).join('')+'</div>';
 const title=(t)=>'<h1 tabindex="-1">'+esc(t)+'</h1>';
 function paySlips(t){
  const [intro,...rest]=t.split('|');
- return copy(intro)+'<div class="printout" role="group" aria-label="One stagehand’s bookings on Sunday">'+
-   '<div><time>11:45</time><strong>Shift 7041</strong><span>Stage crew · Cancelled</span></div>'+
-   '<div><time>12:17</time><strong>Shift 7041</strong><span>Live sound · HK$480</span></div></div>'+copy(rest.join('|'))
+ return copy(intro)+L("<div class=\"printout\" role=\"group\" aria-label=\"One stagehand’s bookings on Sunday\">","<div class=\"printout\" role=\"group\" aria-label=\"一名舞台工人星期日的排班记录\">","<div class=\"printout\" role=\"group\" aria-label=\"一位舞台工友星期日嘅更表\">")+
+   L("<div><time>11:45</time><strong>Shift 7041</strong><span>Stage crew · Cancelled</span></div>","<div><time>11:45</time><strong>班次7041</strong><span>舞台工作 · 已取消</span></div>","<div><time>11:45</time><strong>更次7041</strong><span>舞台工作 · 已取消</span></div>")+
+   L("<div><time>12:17</time><strong>Shift 7041</strong><span>Live sound · HK$480</span></div></div>","<div><time>12:17</time><strong>班次7041</strong><span>现场声音 · 480港元</span></div></div>","<div><time>12:17</time><strong>更次7041</strong><span>現場聲音 · 480港元</span></div></div>")+copy(rest.join('|'))
 }
 const copy=(t)=>'<div class="storytext">'+paragraphs(t)+'</div>';
 const acts=(s)=>'<div class="actions">'+s+'</div>';
@@ -132,14 +132,14 @@ function look(){
  document.body.classList.toggle('film',!opts.still);
 }
 function home(){
- const sub=S?'Resume · '+(S.mode==='closed'?'Curtain call':S.mode==='ending'?'Finale':story[S.c].place):'Begin the story';
- return '<div class="shell titlepage"><div class="plate">'+pic('head','hero','A scarlet cable car crosses a second Hong Kong. An inverted arena hangs above the harbour.')+
- '</div><div class="page"><div class="copy">'+mark('Hong Kong   /   18 August')+
- '<h1 class="movie" tabindex="-1"><span><em>The</em>Noon<br>Show</span><b class="seal" lang="zh-Hant" aria-hidden="true">午場</b></h1>'+
- '<p class="pitch">The concert was cancelled. Sixty-three workers say they did the job anyway. Who owes them a day’s pay?</p>'+
- acts(go(sub,'begin')+(S?'<div class="resume-links">'+link('recap','Story so far')+link('new','New investigation')+'</div>':''))+
- '<div class="foot">'+btn('toggle:sound',icon(opts.sound?'sound':'muted')+'Sound '+(opts.sound?'on':'off'),'')+
- btn('guide','How to play','')+tool('album','music','Soundtrack')+tool('menu','gear','Settings and credits')+'</div></div></div></div>';
+ const sub=S?L("Resume · ","继续 · ","繼續 · ")+(S.mode==='closed'?L("Curtain call","谢幕","謝幕"):S.mode==='ending'?L("Finale","终场","終場"):story[S.c].place):L("Begin the story","开始故事","開始故事");
+ return '<div class="shell titlepage"><div class="plate">'+pic('head','hero',L("A scarlet cable car crosses a second Hong Kong. An inverted arena hangs above the harbour.","红色缆车划过另一个香港。倒金字塔形的体育馆悬在海港上方。","架紅色纜車橫過另一個香港。倒金字塔形嘅體育館懸喺海港上面。"))+
+ '</div><div class="page"><div class="copy">'+mark(L("Hong Kong   /   18 August","香港   /   8月18日","香港   /   8月18日"))+
+ L("<h1 class=\"movie\" tabindex=\"-1\"><span><em>The</em>Noon<br>Show</span><b class=\"seal\" lang=\"zh-Hant\" aria-hidden=\"true\">午場</b></h1>","<h1 class=\"movie han\" tabindex=\"-1\"><span>午场</span><em lang=\"en\">The Noon Show</em></h1>","<h1 class=\"movie han\" tabindex=\"-1\"><span>午場</span><em lang=\"en\">The Noon Show</em></h1>")+
+ L("<p class=\"pitch\">The concert was cancelled. Sixty-three workers say they did the job anyway. Who owes them a day’s pay?</p>","<p class=\"pitch\">演唱会取消了，63个工人却都说那天照常开了工。这一天的工钱，该谁给？</p>","<p class=\"pitch\">場演唱會取消咗，63個工友就話嗰日照樣有開工。嗰日份糧，邊個出？</p>")+
+ acts(go(sub,'begin')+(S?'<div class="resume-links">'+link('recap',L("Story so far","前情回顾","前情提要"))+link('new',L("New investigation","重新调查","重新調查"))+'</div>':''))+
+ Locale.picker()+'<div class="foot">'+btn('toggle:sound',icon(opts.sound?'sound':'muted')+L("Sound ","声音 · ","聲音 · ")+(opts.sound?L("on","开","開"):L("off","关","關")),'')+
+ btn('guide',L("How to play","游戏指南","點樣玩"),'')+tool('album','music',L("Soundtrack","原声音乐","原聲音樂"))+tool('menu','gear',L("Settings and credits","设置与制作名单","設定同製作名單"))+'</div></div></div></div>';
 }
 // One full-size surface per scene. Decode from the original URL so a rapid page turn cannot leave a stale blob URL in WebKit.
 // Local copies and browsers without bitmap decoding keep the native image path.
@@ -158,7 +158,7 @@ function paintScene(n){
  const panel=app.querySelector('.canvas'),surface=panel?.querySelector('canvas.sceneArt');
  if(!panel)return;
  sceneNumber=n;
- panel.setAttribute('aria-label','View illustration · '+plates[n]);
+ panel.setAttribute('aria-label',L("View illustration · ","放大插画 · ","放大插畫 · ")+plates[n]);
  if(!surface){
    const im=panel.querySelector('img');
    if(im&&im.getAttribute('src')!==path(n)){im.src=path(n);im.alt=plates[n];im.getAnimations?.().forEach(a=>{a.cancel();a.play()})}
@@ -191,65 +191,65 @@ function paintScene(n){
 function frame(n,html,where,time,foot,progress,alt,extra=''){
  currentArt=n;
  return '<div class="shell '+extra+'"><div class="plate"><header class="top"><div class="where"><span class="clock">'+time+'</span><span class="mark">'+esc(where)+'</span></div><div class="right">'+
- tool('toggle:sound',opts.sound?'sound':'muted',opts.sound?'Mute sound':'Enable sound')+tool('journal','book','Casebook')+tool('menu','menu','Menu')+'</div></header>'+
- btn('zoom',sceneArt(n),'canvas','aria-label="View illustration · '+esc(plates[n]||alt)+'"')+
- '<div class="track"><i style="width:'+progress+'%"></i></div><div class="folio"><em>The Noon Show</em><span>'+esc(foot)+'</span></div></div>'+
+ tool('toggle:sound',opts.sound?'sound':'muted',opts.sound?L("Mute sound","静音","靜音"):L("Enable sound","开启声音","開聲"))+tool('journal','book',L("Casebook","调查手册","調查手冊"))+tool('menu','menu',L("Menu","菜单","選單"))+'</div></header>'+
+ btn('zoom',sceneArt(n),'canvas',L("aria-label=\"View illustration · ","aria-label=\"放大插画 · ","aria-label=\"放大插畫 · ")+esc(plates[n]||alt)+'"')+
+ '<div class="track"><i style="width:'+progress+L("%\"></i></div><div class=\"folio\"><em>The Noon Show</em><span>","%\"></i></div><div class=\"folio\"><em>午场</em><span>","%\"></i></div><div class=\"folio\"><em>午場</em><span>")+esc(foot)+'</span></div></div>'+
  '<div class="page"><section class="copy">'+html+'</section></div></div>'
 }
 const phrase=(t,f)=>typeof t==='function'?t(f):t;
 function trait(i,f){
- if(i===0){if(f.selfReport)return 'Answerable';if(f.ownFault)return 'Candid';if(f.signRisk)return 'Daring';if(f.declare)return 'Forthright';if(f.personal)return 'Curious'}
- if(i===1&&f.coSign)return 'Unburdened';
- if(i===1&&f.deal)return 'Trusting';
- if(i===2&&f.tracePour)return 'Vindicated';
- if(i===3&&f.market)return 'Intrigued';
- if(i===4&&f.apprentice)return 'Delighted';
- if(i===5&&f.engineerCredit)return 'Ambitious';
- if(i===6&&f.signDesk)return 'Wary';
- if(i===7&&f.feed)return 'Vulnerable';
+ if(i===0){if(f.selfReport)return L("Answerable","有担当","有擔當");if(f.ownFault)return L("Candid","坦诚","坦白");if(f.signRisk)return L("Daring","大胆","夠膽");if(f.declare)return L("Forthright","直率","直率");if(f.personal)return L("Curious","好奇","好奇")}
+ if(i===1&&f.coSign)return L("Unburdened","释然","釋懷");
+ if(i===1&&f.deal)return L("Trusting","信任","信任");
+ if(i===2&&f.tracePour)return L("Vindicated","扬眉吐气","揚眉吐氣");
+ if(i===3&&f.market)return L("Intrigued","好奇","好奇");
+ if(i===4&&f.apprentice)return L("Delighted","欣喜","開心");
+ if(i===5&&f.engineerCredit)return L("Ambitious","有抱负","有抱負");
+ if(i===6&&f.signDesk)return L("Wary","警觉","警覺");
+ if(i===7&&f.feed)return L("Vulnerable","脆弱","脆弱");
  return cast[i][3]
 }
 function person(i){return btn('cast:'+i,pic(i)+'<span><b>'+cast[i][0]+'</b><small>'+cast[i][2]+' · '+trait(i,S.flags)+'</small></span>','nameplate')}
 function storyLinks(c,p){
  const prev=p>0?[c,p-1]:c?[c-1,8]:null;
- return '<nav class="story-tools" aria-label="Story help">'+(prev?link('read:'+prev.join('-'),'Previous scene'):'')+link('recap','Story so far')+'</nav>'
+ return L("<nav class=\"story-tools\" aria-label=\"Story help\">","<nav class=\"story-tools\" aria-label=\"故事导览\">","<nav class=\"story-tools\" aria-label=\"故事導覽\">")+(prev?link('read:'+prev.join('-'),L("Previous scene","上一幕","上一幕")):'')+link('recap',L("Story so far","前情回顾","前情提要"))+'</nav>'
 }
 function openingNum(c,p){return pad(c+1)+' / '+story[c].title}
 function scene(){
  let {c,p,mode,flags:f,build:b,pick}=S,chapter=story[c],[label,prose,meta={}]=getPage(),n=scenePicture(c,p,f);
- let content='',heading=openingNum(c,p),where=chapter.place,time=chapter.time,foot='Chapter '+pad(c+1)+'   /   15',chapterProgress=(c*9+p+1)/135*100;
+ let content='',heading=openingNum(c,p),where=chapter.place,time=chapter.time,foot=L("Chapter ","第","第")+pad(c+1)+L('   /   15','章   /   15','章   /   15'),chapterProgress=(c*9+p+1)/135*100;
  const act=body=>acts(body);
  if(c===14)time=['15:45','15:46','15:48','15:50','15:52','15:54','15:56','15:58','15:59'][p];
  if(mode==='challenge')return frame(n,'<div id="puzzle"></div>',where,time,heading,chapterProgress,label,'puzzling');
  if(mode==='read'){
    const choice=meta.choices;
    let commands=choice?choice.map(([text],i)=>btn('pick:'+i,'<span class="no">'+(i?'B':'A')+'</span>'+esc(text),'btn option')).join(''):
-   meta.game?go(verbs[c],'game'):go(p<8?'Continue':c===14?'Consider the ruling':builds.includes(c)?'Take the call from the pier':'Next · '+story[c+1].place);
-   if(p===8)commands+=link('note:'+c,'Field note · '+chapter.note[0]);
-   content=title(label)+(Number.isInteger(meta.who)?person(meta.who):'')+(c===14&&p===4?paySlips:copy)(phrase(prose,f)+(c===14&&p===0&&b[1]>=2&&(!f.cable||!f.splice)?'|'+(!f.cable?'The technician at the pier has the other Kit’s statement on her second recorder. It fills in the words you missed. The auditors will still need the original call.':'The technician sends up a strip of paper. She’s checked the time signals on both recorders. The two clicks line up, with the broadcast a fraction behind.') :''))+act(commands)+storyLinks(c,p)
+   meta.game?go(verbs[c],'game'):go(p<8?L("Continue","继续","繼續"):c===14?L("Consider the ruling","考虑裁决方案","考慮裁決方案"):builds.includes(c)?L("Take the call from the pier","接听码头来电","接碼頭打嚟嘅電話"):L("Next · ","下一站 · ","下一站 · ")+story[c+1].place);
+   if(p===8)commands+=link('note:'+c,L("Field note · ","走访笔记 · ","走訪筆記 · ")+chapter.note[0]);
+   content=title(label)+(Number.isInteger(meta.who)?person(meta.who):'')+(c===14&&p===4?paySlips:copy)(phrase(prose,f)+(c===14&&p===0&&b[1]>=2&&(!f.cable||!f.splice)?'|'+(!f.cable?L("The technician at the pier has the other Kit’s statement on her second recorder. It fills in the words you missed. The auditors will still need the original call.","码头的技术员用第二台录音机录下了另一个阿杰的证词。漏掉的几句话补齐了。审计人员仍然要听原来的通话录音。","碼頭個技術員用第二部機錄低咗另一個阿傑嘅口供。漏咗嗰幾句補得返。不過核數師仲要聽返原本嗰段通話錄音。"):L("The technician sends up a strip of paper. She’s checked the time signals on both recorders. The two clicks line up, with the broadcast a fraction behind.","技术员送来一张纸条。她核对了两台录音机的报时信号。两声咔嗒对得上，电视转播稍微慢了一点。","技術員送咗張紙條上嚟。佢對過兩部錄音機嘅報時訊號。兩聲「嗒」對得上，電視轉播慢咗少少。")) :''))+act(commands)+storyLinks(c,p)
  }else if(mode==='after'){
-   let row=meta.choices[pick];n=branches[c]+pick;heading='Your decision';label=row[0];
-   content=title(label)+person(row[3])+copy(phrase(row[2],f))+act(go('Continue')+(p===8?link('note:'+c,'Read field note'):''));
+   let row=meta.choices[pick];n=branches[c]+pick;heading=L("Your decision","你的决定","你嘅決定");label=row[0];
+   content=title(label)+person(row[3])+copy(phrase(row[2],f))+act(go(L("Continue","继续","繼續"))+(p===8?link('note:'+c,L("Read field note","阅读走访笔记","睇走訪筆記")):''));
  }else if(mode==='result'){
-   n=resultPicture(c,f);heading=f[games[c]]?'Evidence confirmed':'What you still know';content=title(label)+copy(S.msg)+act(go('Continue'))+storyLinks(c,p)
+   n=resultPicture(c,f);heading=f[games[c]]?L("Evidence confirmed","已核实的证据","核實咗嘅證據"):L("What you still know","目前能确定的事","而家肯定到嘅事");content=title(label)+copy(localFinding(S.msg))+act(go(L("Continue","继续","繼續")))+storyLinks(c,p)
  }else if(mode==='fit'){
-   n=255;where='Pier · Morning photo';heading='Pier office · '+['Morning','Midday','Afternoon'][builds.indexOf(c)];
-   label='Help the crew';
-   content=title(label)+'<p>Claude sends a picture of the three booths before work began. His team has time for one job. Tell him which service the crew need most. Check your evidence if you’re unsure.</p>'+act(stations.map(([name,about,...steps],i)=>btn('build:'+i,pic(roomImg(i,b[i]+1))+'<span>'+(b[i]?'Improve ':'Open ')+name.toLowerCase()+'<small>'+(b[i]?steps[b[i]]:about)+'</small></span>','btn tile')).join('')+link('evidence','Check your evidence'));
+   n=255;where=L("Pier · Morning photo","码头 · 早上的照片","碼頭 · 朝早張相");heading=L("Pier office · ","码头办公室 · ","碼頭辦事處 · ")+[L("Morning","上午","朝早"),L("Midday","中午","中午"),L("Afternoon","下午","下晝")][builds.indexOf(c)];
+   label=L("Help the crew","给工人搭把手","幫工友一把");
+   content=title(label)+L("<p>Claude sends a picture of the three booths before work began. His team has time for one job. Tell him which service the crew need most. Check your evidence if you’re unsure.</p>","<p>方总发来一张开工前拍的照片，三个摊位都在里面。他的人只够做一件事。工人最需要什么服务？拿不准的话，先看看证据。</p>","<p>方生傳咗張開工前影嘅相過嚟，三個攤位都影齊。佢班人淨係夠時間做一樣嘢。工友最需要邊樣服務？未諗掂就睇吓手上啲證據先。</p>")+act(stations.map(([name,about,...steps],i)=>btn('build:'+i,pic(roomImg(i,b[i]+1))+'<span>'+(b[i]?L("Improve ","扩充","擴充"):L("Open ","开设","開設"))+name.toLowerCase()+'<small>'+(b[i]?steps[b[i]]:about)+'</small></span>','btn tile')).join('')+link('evidence',L("Check your evidence","查看证据","睇證據")));
  }else if(mode==='built'){
-   n=roomImg(pick,b[pick]);if(b[pick]===3&&pick>0)time='This evening';where='The ferry bays';heading='Pier office · '+['','Open','Expanded','Independent'][b[pick]];label=stations[pick][0];
-   content=title(label)+copy(stations[pick][1+b[pick]])+act(go('Next · '+story[c+1].place)+link('pier','Visit the pier office'))
+   n=roomImg(pick,b[pick]);if(b[pick]===3&&pick>0)time=L("This evening","今晚","今晚");where=L("The ferry bays","码头的三个摊位","碼頭三個攤位");heading=L("Pier office · ","码头办公室 · ","碼頭辦事處 · ")+['',L("Open","已开设","已開設"),L("Expanded","已扩充","已擴充"),L("Independent","独立运营","獨立運作")][b[pick]];label=stations[pick][0];
+   content=title(label)+copy(stations[pick][1+b[pick]])+act(go(L("Next · ","下一站 · ","下一站 · ")+story[c+1].place)+link('pier',L("Visit the pier office","去码头办公室看看","去碼頭辦事處睇吓")))
  }else if(mode==='rule'){
-   n=143;time='15:59';where='Hung Hom';heading='The last minute';label='Who speaks for the crew?';
-   content=title(label)+copy('The producer still owes money for Sunday’s applause. At four the TV station will pay him unless the committee intervenes. Your report can persuade them to hold money back, but you can’t order him to pay.|Choose a proposal to see how your evidence affects it. You can still change your mind. The video stays sealed.')+
-    act(rulings.map((r,i)=>btn('preview:'+i,pic(i+168)+esc(r[0]),'btn tile')).join('')+link('record','Review your evidence'))
+   n=143;time='15:59';where=L("Hung Hom","红磡","紅磡");heading=L("The last minute","最后一分钟","最後一分鐘");label=L("Who speaks for the crew?","谁替工人说话？","邊個幫工友出聲？");
+   content=title(label)+copy(L("The producer still owes money for Sunday’s applause. At four the TV station will pay him unless the committee intervenes. Your report can persuade them to hold money back, but you can’t order him to pay.|Choose a proposal to see how your evidence affects it. You can still change your mind. The video stays sealed.","制作人还欠着星期日的掌声报酬。除非理赔委员会出面，否则电视台四点就会把钱付给他。你的报告可以说服委员会暂扣一笔款，但你无权命令制作人付钱。|先选个方案，看看手里的证据够不够。签字前还可以改主意。录像会继续封存。","製作人仲爭住星期日嗰筆拍手費。除非理賠委員會出面，否則電視台四點就會過數畀佢。你份報告可以說服委員會扣起一筆錢，但係你冇權叫製作人一定要畀錢。|揀個方案先，睇吓手上啲證據夠唔夠。未簽名都仲可以改。段片會繼續封存。"))+
+    act(rulings.map((r,i)=>btn('preview:'+i,pic(i+168)+esc(r[0]),'btn tile')).join('')+link('record',L("Review your evidence","复核证据","翻查證據")))
  }else if(mode==='ending'){
-   let e=endings[S.end];n=(24+S.ep)*9+S.end;where='Hong Kong';time=S.ep===0?'From 16:00':'Later';heading='Final scene   /   '+(S.ep+1)+' of 4';label=e[0];foot='The decision   /   '+rulings[Math.floor(S.end/3)][0];
-   content=title(label)+copy(finalScene(S,e[1+S.ep]))+(S.ep===3?'<aside class="details decision-note"><b>What your choice changed</b>'+paragraphs(endingWhy(S))+'</aside>':'')+act(go(S.ep===3?'Curtain call':'Continue','ep'))
+   let e=endings[S.end];n=(24+S.ep)*9+S.end;where=L("Hong Kong","香港","香港");time=S.ep===0?L("From 16:00","16:00起","16:00起"):L("Later","后来","之後");heading=L("Final scene   /   ","终场   /   ","終場   /   ")+(S.ep+1)+L(" of 4"," / 4"," / 4");label=e[0];foot=L("The decision   /   ","裁决   /   ","裁決   /   ")+rulings[Math.floor(S.end/3)][0];
+   content=title(label)+copy(finalScene(S,e[1+S.ep]))+(S.ep===3?L("<aside class=\"details decision-note\"><b>What your choice changed</b>","<aside class=\"details decision-note\"><b>你的选择改变了什么</b>","<aside class=\"details decision-note\"><b>你嘅選擇改變咗啲乜</b>")+paragraphs(endingWhy(S))+'</aside>':'')+act(go(S.ep===3?L("Curtain call","谢幕","謝幕"):L("Continue","继续","繼續"),'ep'))
  }else if(mode==='closed'){
-   n=(27*9+S.end);heading='Curtain call';time='Later';where='Hong Kong';label=endings[S.end][0];
-   content=title(label)+copy('You chose to '+['publish your findings','negotiate in private','ask for another broadcast'][Math.floor(S.end/3)]+'. '+['All 63 have their full pay. The committee reopened twelve years of shows.','Everyone has their full Sunday pay. No earlier shows were reopened.','Each worker now has to file a claim alone.','All 63 were paid by closing time. They share a single credit.','After six weeks all 63 received their wages. The credits never changed.','The staff made a loan. Sunday’s wages are still in dispute.','All 63 were paid for both performances.','The tram show paid a new fee. Sunday’s debt is still open.','Only the archive was paid for the repeat. Sunday’s claim remains open.'][S.end])+'<div class="storytext"><p class="small">'+gallery.length+' of nine endings seen. Your casebook keeps each ending you uncover.</p></div>'+act(
-    go('What shaped this ending?','outcome')+btn('retry','Reconsider the ruling')+btn('chapters','Replay from a chapter')+link('archives','Visit the reading room')+link('home','Return to title'))
+   n=(27*9+S.end);heading=L("Curtain call","谢幕","謝幕");time=L("Later","后来","之後");where=L("Hong Kong","香港","香港");label=endings[S.end][0];
+   content=title(label)+copy(L("You chose to ","你选择","你揀咗")+[L("publish your findings","公开调查结果","公開調查結果"),L("negotiate in private","私下协商","私下和解"),L("ask for another broadcast","申请再直播一次","申請再直播一次")][Math.floor(S.end/3)]+L(". ","。","。")+[L("All 63 have their full pay. The committee reopened twelve years of shows.","63人都拿到了全额报酬。委员会重查过去十二年的演出。","63個人全部收足錢。委員會翻查過去十二年嘅演出。"),L("Everyone has their full Sunday pay. No earlier shows were reopened.","所有人都拿到了星期日的全额报酬。以前的演出没有重查。","個個都收足星期日嗰份工錢。之前啲騷就冇翻查。"),L("Each worker now has to file a claim alone.","每个工人都得自己提出索赔。","每個工友都要自己提出索償。"),L("All 63 were paid by closing time. They share a single credit.","下班前，63人都领到了钱。字幕上只有一个集体署名。","收工前，63個人都收到錢。字幕淨係出咗個集體名。"),L("After six weeks all 63 received their wages. The credits never changed.","六个星期后，63人都拿到了工资。字幕一直没改。","六個星期後，63個人都出咗糧。字幕一路冇改。"),L("The staff made a loan. Sunday’s wages are still in dispute.","职员借了笔钱给工人。星期日的工钱仍有争议。","班職員借咗筆錢畀工友。星期日嗰份糧仲未傾掂。"),L("All 63 were paid for both performances.","两场的报酬，63人都领齐了。","兩場嘅工錢，63個人都收足。"),L("The tram show paid a new fee. Sunday’s debt is still open.","山顶缆车那场演出另付了一笔钱。星期日的欠款仍未结清。","山頂纜車嗰場騷另外畀咗錢。星期日嗰筆數仲未清。"),L("Only the archive was paid for the repeat. Sunday’s claim remains open.","重播费只付给了档案馆。星期日的索赔仍未结案。","重播費淨係畀咗檔案館。星期日嘅索償仲未結案。")][S.end])+'<div class="storytext"><p class="small">'+gallery.length+L(" of nine endings seen. Your casebook keeps each ending you uncover.</p></div>"," / 9 个结局已解锁。调查手册里可以重温每个看过的结局。</p></div>"," / 9 個結局睇過。調查手冊入面可以重溫睇過嘅結局。</p></div>")+act(
+    go(L("What shaped this ending?","为什么是这个结局？","點解會係呢個結局？"),'outcome')+btn('retry',L("Reconsider the ruling","重新考虑裁决","再諗吓點裁決"))+btn('chapters',L("Replay from a chapter","选择章节重玩","揀一章重玩"))+link('archives',L("Visit the reading room","去阅览室","去閱覽室"))+link('home',L("Return to title","回到首页","返首頁")))
  }
  return frame(n,mark(heading)+content,where,time,foot,chapterProgress,label,mode==='read'&&c===0&&p===0?'opening':'')
 }
@@ -259,7 +259,7 @@ function leave(){
 }
 function render(){
  leave();look();
- const warning=offline?'Saving is unavailable in this browser. Keep this tab open.':recovered?(S?'Your last working save was restored.':'The previous save was unreadable. Start a new investigation.'):'';
+ const warning=offline?L("Saving is unavailable in this browser. Keep this tab open.","这个浏览器无法保存进度。请保持当前页面打开。","呢個瀏覽器儲存唔到進度。請唔好閂呢個分頁。"):recovered?(S?L("Your last working save was restored.","已恢复上一次可用的存档。","已經還原上一次用到嘅存檔。"):L("The previous save was unreadable. Start a new investigation.","无法读取之前的存档。请重新调查。","之前嘅存檔讀唔到。請重新調查。")):'';
  app.innerHTML=(warning?'<div class="flag" role="status">'+warning+'</div>':'')+(isHome?home():scene());
  if(!isHome)paintScene(opts.still||S.mode!=='read'?currentArt:(reels[currentArt]?.[0]?.[0]??currentArt));
  runReel();
@@ -283,66 +283,66 @@ function show(title,body,light=false){
  if(!panel.open)document.dispatchEvent(new Event('puzzlepause'));
  if(!panel.open)focusBefore=document.activeElement;
  panel.className=light?'lightbox':'';
- panel.innerHTML='<div class="dialogbar"><span class="mark" id="panelTitle">'+esc(title)+'</span>'+tool('close','close','Close')+'</div>'+(light?body:'<div class="dialogbody">'+body+'</div>');
+ panel.innerHTML='<div class="dialogbar"><span class="mark" id="panelTitle">'+esc(title)+'</span>'+tool('close','close',L("Close","关闭","關閉"))+'</div>'+(light?body:'<div class="dialogbody">'+body+'</div>');
  if(!panel.open)panel.showModal();panel.scrollTop=0;panel.querySelector('button')?.focus({preventScroll:true})
 }
 const line=(a,t,d='',r='')=>btn(a,'<span><strong>'+t+'</strong>'+(d?'<small>'+d+'</small>':'')+'</span><span class="tag">'+r+'</span>','line');
 function option(k,t,d){
- return btn('toggle:'+k,'<span><strong>'+t+'</strong><small>'+d+'</small></span><span class="tag '+(opts[k]?'on':'')+'">'+(opts[k]?'On':'Off')+'</span>','line','aria-pressed="'+!!opts[k]+'"')
+ return btn('toggle:'+k,'<span><strong>'+t+'</strong><small>'+d+'</small></span><span class="tag '+(opts[k]?'on':'')+'">'+(opts[k]?L("On","开","開"):L("Off","关","關"))+'</span>','line','aria-pressed="'+!!opts[k]+'"')
 }
 function journal(){
- show('Casebook',person(0)+
- line('recap','Story so far',esc(caseSummary(S).goal))+
- line('chapters','Your route','Read earlier scenes or replay a chapter',pad(S.c+1)+' / 15')+
- line('evidence','Evidence','What you proved and what still needs checking')+
- line('notes','Field notes','Illustrated pages from the city')+
- line('pier','The ferry bays','A place for the crew')+
- line('people','People','Portraits and histories')+
- line('curtains','Endings','Revisit the final scenes',gallery.length+' / 9'))
+ show(L("Casebook","调查手册","調查手冊"),person(0)+
+ line('recap',L("Story so far","前情回顾","前情提要"),esc(caseSummary(S).goal))+
+ line('chapters',L("Your route","调查路线","調查路線"),L("Read earlier scenes or replay a chapter","重读之前的场景，或选择一章重玩","重溫之前嘅場景，或者揀一章重玩"),pad(S.c+1)+' / 15')+
+ line('evidence',L("Evidence","证据","證據"),L("What you proved and what still needs checking","已证实的事和有待核实的线索","查實咗嘅事同有待核實嘅線索"))+
+ line('notes',L("Field notes","走访笔记","走訪筆記"),L("Illustrated pages from the city","香港街头的图文记录","香港街頭嘅圖文紀錄"))+
+ line('pier',L("The ferry bays","码头的三个摊位","碼頭三個攤位"),L("A place for the crew","工人办事的地方","工友辦事嘅地方"))+
+ line('people',L("People","人物","人物"),L("Portraits and histories","肖像与生平","相貌同經歷"))+
+ line('curtains',L("Endings","结局","結局"),L("Revisit the final scenes","重温终场","重溫終場"),gallery.length+' / 9'))
 }
 const head=(x)=>'<h2>'+esc(x)+'</h2>';
 function menu(){
  let inClock=!isHome&&S.mode==='challenge'&&S.task?.active;
- show('The Noon Show',head('Settings')+ReadTest.menu()+
- option('sound','Sound','Master switch for music, city and effects')+Score.controls()+
- (inClock?'<p class="details">Your taps are saved. You can change the timer for the next signal.</p>':option('relaxed','Untimed signals','Keep the five targets and remove the three-second deadline'))+
- option('large','Larger text','Enlarge story and puzzle prose')+
- option('still','Reduced motion','Use still cuts between scenes')+
- line('guide','How to play')+
- (S?line('journal','Casebook','Return to an earlier chapter, notes or endings'):'')+
- line('archives','Reading room','Behind the story and credits')+
- (!isHome?line('home','Return to title',offline?'This session only':'Progress saved on this browser'):''))
+ show(L("The Noon Show","午场","午場"),head(L("Settings","设置","設定"))+Locale.picker()+ReadTest.menu()+
+ option('sound',L("Sound","声音","聲音"),L("Master switch for music, city and effects","控制音乐、环境声和音效","控制音樂、環境聲同音效"))+Score.controls()+
+ (inClock?L("<p class=\"details\">Your taps are saved. You can change the timer for the next signal.</p>","<p class=\"details\">已记下你点中的次数。下一轮信号开始前可以更改计时设置。</p>","<p class=\"details\">撳中咗幾多次已經記低咗。下一輪開始前可以改計時設定。</p>"):option('relaxed',L("Untimed signals","信号挑战不限时","訊號挑戰不限時"),L("Keep the five targets and remove the three-second deadline","仍要点中五次，取消三秒时限","一樣要撳中五次，取消三秒時限")))+
+ option('large',L("Larger text","大号字","大字"),L("Enlarge story and puzzle prose","放大故事和谜题中的文字","放大故事同謎題嘅文字"))+
+ option('still',L("Reduced motion","减少动态效果","減少動態效果"),L("Use still cuts between scenes","以静态画面切换场景","用靜止畫面轉場"))+
+ line('guide',L("How to play","游戏指南","點樣玩"))+
+ (S?line('journal',L("Casebook","调查手册","調查手冊"),L("Return to an earlier chapter, notes or endings","重玩章节，查看笔记或结局","重玩章節、睇筆記或者結局")):'')+
+ line('archives',L("Reading room","阅览室","閱覽室"),L("Behind the story and credits","故事背景与制作名单","故事背景同製作名單"))+
+ (!isHome?line('home',L("Return to title","回到首页","返首頁"),offline?L("This session only","仅本次有效","只限今次"):L("Progress saved on this browser","进度已保存在当前浏览器","進度已經儲存喺呢個瀏覽器")):''))
 }
 function receipt(){
  const r=record(S.flags,S.build);
  return [
- ['Wages',r.paper?'Your records show how to check each person’s outstanding pay.':'A clerk still needs to verify the payroll.'],
- ['Recording',r.sound?'Independent evidence backs the timing and source of the applause.':'The committee needs another way to confirm where the sound came from.'],
- ['Who was there',r.consent?'An independent record links the crew list to Room 204.':'You have the order but no second check of the names in Room 204.'],
- ['Ice delivery',r.delivery?'You can trace the ice from the plant to the stadium.':'Part of the delivery still needs an independent check.'],
- ['The original records',r.chain?'You saved the loading replay, the call and five frames of video.':'At least one of the loading record, call or video has gaps. A wider review requires all three originals.'],
- ['Earlier shows',S.mode==='closed'?(S.end===0?'The committee reopened twelve years of files.':!S.flags.selfReport?'Your report covered Sunday alone.':S.end>=3?'You requested a review, but your final proposal left earlier cases closed.':'The public ruling didn’t reopen the old files.'):!S.flags.selfReport?'You asked for a ruling on Sunday alone.':!r.review?'Your review request needs your signature on the forecast, extra hearing time or a third wage clerk.':decide(0,S.flags,S.build)===0?'Only a public ruling can open the twelve-year review. You have the records and signatures it needs.':'You have time to ask, but the review still needs a complete file and a joint report.'],
- ['A witness for a new show',r.witness?'You have a witness and the video to back their account.':'You’re missing a witness or the full recording needed to support a live broadcast.']
+ [L("Wages","工资","薪金"),r.paper?L("Your records show how to check each person’s outstanding pay.","有了这些记录，可以逐一核对每人还差多少工资。","有呢啲紀錄，就可以逐個對返仲爭幾多糧。"):L("A clerk still needs to verify the payroll.","还得找文员核实工资表。","仲要搵文員對糧單。")],
+ [L("Recording","录音","錄音"),r.sound?L("Independent evidence backs the timing and source of the applause.","有独立证据能确认掌声从哪里传来、何时响起。","有獨立證據證實啲掌聲喺邊度傳嚟、幾時響起。"):L("The committee needs another way to confirm where the sound came from.","委员会还得找别的办法确认声音的来源。","委員會仲要諗其他辦法確認把聲由邊度嚟。")],
+ [L("Who was there","谁在场","邊個喺度"),r.consent?L("An independent record links the crew list to Room 204.","另一份独立记录证明名单上的工人去过204号化妆间。","有另一份獨立紀錄證明名單上嘅工友去過204號化妝間。"):L("You have the order but no second check of the names in Room 204.","你有订单，但还没找到另一份记录核对204号化妆间的人员名单。","你有張單，但未搵到另一份紀錄核對204號化妝間嘅名單。")],
+ [L("Ice delivery","送冰记录","送冰紀錄"),r.delivery?L("You can trace the ice from the plant to the stadium.","从冰厂到红馆，冰的去向都查清楚了。","由冰廠到紅館，成程點送都查清楚喇。"):L("Part of the delivery still needs an independent check.","运送途中有一段还需要另找证据核实。","運送途中仲有一段要搵多份證據核實。")],
+ [L("The original records","原始记录","原始紀錄"),r.chain?L("You saved the loading replay, the call and five frames of video.","你保存了装车回放、通话录音和五帧画面。","你留低咗上貨翻播、通話錄音同五格畫面。"):L("At least one of the loading record, call or video has gaps. A wider review requires all three originals.","装车记录、通话录音和录像，至少有一样不完整。要扩大调查范围，三份原件缺一不可。","上貨紀錄、通話錄音同段片，最少有一樣唔齊。要擴大調查範圍，三份原件一份都少唔得。")],
+ [L("Earlier shows","以前的演出","以前啲演出"),S.mode==='closed'?(S.end===0?L("The committee reopened twelve years of files.","委员会重查了过去十二年的档案。","委員會翻查咗過去十二年嘅檔案。"):!S.flags.selfReport?L("Your report covered Sunday alone.","你的报告只涉及星期日的演出。","你份報告淨係講星期日嗰場。"):S.end>=3?L("You requested a review, but your final proposal left earlier cases closed.","你申请过复查，但最后选的方案没有重启旧案。","你申請過翻查，但最後揀嗰個方案冇重開舊案。"):L("The public ruling didn’t reopen the old files.","公开裁决没有重启旧案。","公開裁決冇重開舊案。")):!S.flags.selfReport?L("You asked for a ruling on Sunday alone.","你只要求委员会就星期日的演出作出裁决。","你淨係要求委員會裁決星期日嗰場。"):!r.review?L("Your review request needs your signature on the forecast, extra hearing time or a third wage clerk.","要申请复查，得由你签署预测，或争取更多发言时间，或在码头增派第三名核薪文员。","要申請翻查，你要親自簽份預測、爭取多啲發言時間，或者派第三個核薪文員去碼頭。做到一樣就得。"):decide(0,S.flags,S.build)===0?L("Only a public ruling can open the twelve-year review. You have the records and signatures it needs.","只有公开裁决能启动十二年的复查。你已经拿到了所需的记录和签名。","要翻查十二年嘅檔案，一定要公開裁決。需要嘅紀錄同簽名你都攞齊喇。"):L("You have time to ask, but the review still needs a complete file and a joint report.","时间够你提出申请，但复查还需要完整的档案和联名报告。","夠時間提出申請，不過要翻查，仲要有齊檔案同一份聯名報告。")],
+ [L("A witness for a new show","新演出的证人","新一場演出嘅證人"),r.witness?L("You have a witness and the video to back their account.","你找到了证人，也有录像印证证词。","你搵到證人，亦有段片做佐證。"):L("You’re missing a witness or the full recording needed to support a live broadcast.","想再直播，还缺证人或完整的录像。","想再做直播，仲欠證人或者完整嘅錄影。")]
  ].map(([t,d])=>'<div class="details"><b>'+t+'</b><p>'+d+'</p></div>').join('')
 }
 function journalNote(i){
  const [t,s]=story[i].note;
- show('Field note   /   '+pad(i+1),pic(144+i,'wide',t)+head(t)+paragraphs(s)+acts(link('notes','All field notes')))
+ show(L("Field note   /   ","走访笔记   /   ","走訪筆記   /   ")+pad(i+1),pic(144+i,'wide',t)+head(t)+paragraphs(s)+acts(link('notes',L("All field notes","全部走访笔记","全部走訪筆記"))))
 }
 function contents(c){
  const ch=story[c],lim=c<S.c?8:S.p,haveChoice=ch.pages.find(q=>q[2]?.choices)[2].choices.findIndex(a=>S.flags[a[1]]);
- const cards=ch.pages.slice(0,lim+1).map(([t,_,m],i)=>btn('read:'+c+'-'+i,pic(scenePicture(c,i,S.flags))+'<span>'+esc(t)+'</span>','line')+(m?.choices&&haveChoice>=0?line('branch:'+c,m.choices[haveChoice][0],'Your decision'):'')).join('');
- show(ch.place,mark(ch.time)+head(ch.title)+cards+acts(btn('restart:'+c,'Replay from here')+link('chapters','Return to route')))
+ const cards=ch.pages.slice(0,lim+1).map(([t,_,m],i)=>btn('read:'+c+'-'+i,pic(scenePicture(c,i,S.flags))+'<span>'+esc(t)+'</span>','line')+(m?.choices&&haveChoice>=0?line('branch:'+c,m.choices[haveChoice][0],L("Your decision","你的决定","你嘅決定")):'')).join('');
+ show(ch.place,mark(ch.time)+head(ch.title)+cards+acts(btn('restart:'+c,L("Replay from here","从这里重玩","由呢度重玩"))+link('chapters',L("Return to route","返回调查路线","返調查路線"))))
 }
 function notes(){
  let count=S.c+Number(S.p===8);
- show('Casebook',head('Field notes')+(count?story.slice(0,count).map((h,i)=>btn('note:'+i,pic(144+i)+esc(h.note[0]),'line')).join(''):'<p>You’ll find a new illustrated note at the end of each chapter.</p>')+acts(link('journal','Return to casebook')))
+ show(L("Casebook","调查手册","調查手冊"),head(L("Field notes","走访笔记","走訪筆記"))+(count?story.slice(0,count).map((h,i)=>btn('note:'+i,pic(144+i)+esc(h.note[0]),'line')).join(''):L("<p>You’ll find a new illustrated note at the end of each chapter.</p>","<p>每章结束时，你都会得到一篇新的图文笔记。</p>","<p>每章完結，你都會收到一篇新嘅圖文筆記。</p>"))+acts(link('journal',L("Return to casebook","返回调查手册","返調查手冊"))))
 }
 function updateSoundIcons(){
   const homeBtn=app.querySelector('.foot button');
-  if(homeBtn)homeBtn.innerHTML=icon(opts.sound?'sound':'muted')+'Sound '+(opts.sound?'on':'off');
+  if(homeBtn)homeBtn.innerHTML=icon(opts.sound?'sound':'muted')+L("Sound ","声音 · ","聲音 · ")+(opts.sound?L("on","开","開"):L("off","关","關"));
   const soundBtn=app.querySelector('.top .right button');
-  if(soundBtn){soundBtn.innerHTML=icon(opts.sound?'sound':'muted');const a=opts.sound?'Mute sound':'Enable sound';soundBtn.title=a;soundBtn.setAttribute('aria-label',a)}
+  if(soundBtn){soundBtn.innerHTML=icon(opts.sound?'sound':'muted');const a=opts.sound?L("Mute sound","静音","靜音"):L("Enable sound","开启声音","開聲");soundBtn.title=a;soundBtn.setAttribute('aria-label',a)}
 }
 function toggle(k){
  if(k==='music')Score.change();
@@ -358,6 +358,14 @@ function toggle(k){
 function action(a){
  if(ReadTest.action(a))return;
  let [cmd,s='']=a.split(':'),[i,j]=s.split('-').map(Number);
+ if(cmd==='lang'){
+   if(i===Locale.current)return;
+   const open=panel.open,top=panel.scrollTop;
+   Locale.select(i);render();
+   if(open){menu();panel.scrollTop=top}
+   (open?panel:app).querySelector('[data-a="lang:'+i+'"]')?.focus({preventScroll:true});
+   return
+ }
  if(cmd==='toggle')return toggle(s);
  if(cmd==='album')return Score.album();
  if(cmd==='listen')return Score.play(s);
@@ -372,39 +380,39 @@ function action(a){
  case 'journal':journal();return;
  case 'recap':recap();return;
  case 'guide':
- show('How to play',pic(8,'wide',plates[8])+head('Who should pay the crew?')+
- '<p>You’re Kit Lau, an insurance investigator. A flood cancelled a concert at Hung Hom. By 4 pm, find out what 63 people did after the cancellation and who owes them money. The office needs your help with a tonne of ice that arrived after the show was cancelled. Only the three signal games have a real timer.</p><h3>Follow the evidence</h3><p>Read, ask questions and make your own decisions. A mistake changes the evidence you can rely on. You can keep investigating even if you get a puzzle wrong. Choose what to build at the pier to make up for missing evidence.</p><h3>Three brief signals</h3><p>After you start each signal, touch the five lit squares in succession within three seconds total. Use the number keys 1–9 from top left or turn the timer off before you begin. The clock pauses if you leave the game or open the menu. The other games have no deadline.</p><h3>Come back at any time</h3><p>Tap Story so far for a recap. Previous scene lets you reread without changing a decision. The book holds your evidence, portraits and chapter replays. Tap an illustration to enlarge it. In Settings, open Soundtrack to hear the music on its own. Progress saves in this browser. Clearing site data or using a different browser separates your saves.</p>'+acts(btn('menu','Settings')+go('Back','close')));return;
+ show(L("How to play","游戏指南","點樣玩"),pic(8,'wide',plates[8])+head(L("Who should pay the crew?","工钱该由谁付？","邊個出糧畀班工友？"))+
+ L("<p>You’re Kit Lau, an insurance investigator. A flood cancelled a concert at Hung Hom. By 4 pm, find out what 63 people did after the cancellation and who owes them money. The office needs your help with a tonne of ice that arrived after the show was cancelled. Only the three signal games have a real timer.</p><h3>Follow the evidence</h3><p>Read, ask questions and make your own decisions. A mistake changes the evidence you can rely on. You can keep investigating even if you get a puzzle wrong. Choose what to build at the pier to make up for missing evidence.</p><h3>Three brief signals</h3><p>After you start each signal, touch the five lit squares in succession within three seconds total. Use the number keys 1–9 from top left or turn the timer off before you begin. The clock pauses if you leave the game or open the menu. The other games have no deadline.</p><h3>Come back at any time</h3><p>Tap Story so far for a recap. Previous scene lets you reread without changing a decision. The book holds your evidence, portraits and chapter replays. Tap an illustration to enlarge it. In Settings, open Soundtrack to hear the music on its own. Progress saves in this browser. Clearing site data or using a different browser separates your saves.</p>","<p>你是保险调查员刘杰。红磡的一场演唱会因场馆进水而取消。下午4点前，你要查清演出取消后，63名工人做了什么，谁欠他们工钱。理赔部还想请你查一吨冰，演出取消后才送到的。只有三次信号挑战会实际倒计时。</p><h3>跟着证据查下去</h3><p>读故事，问问题，自己做决定。出了差错，能用的证据就会变。即使解错了谜题，调查也能继续。选好在码头开设哪些工作间，有助于补齐缺失的证据。</p><h3>三次信号挑战</h3><p>每次开始后，依次点中五个亮起的方格，五次合计限时三秒。也可以用数字键1–9，方格从左上角开始按行编号。想取消时限，可以在开始前关闭计时。切出游戏或打开菜单，倒计时就会暂停。其他谜题不限时。</p><h3>随时回来继续</h3><p>点“前情回顾”重温案情。点“上一幕”可以重读，不会改变之前的决定。在“调查手册”里可以查看证据和人物肖像，也能选择章节重玩。点插图可放大。在“设置”里打开“原声音乐”，可以单独听配乐。进度保存在当前浏览器中。清除网站数据会清掉存档，换浏览器则无法读取这里的存档。</p>","<p>你係保險調查員劉傑。紅磡有場演唱會因為場館水浸取消咗。下晝4點前，你要查清楚取消之後，63個工友做過啲乜，邊個爭佢哋工錢。理賠部仲想你查吓嗰噸冰，場騷取消咗先送到。成隻遊戲得三次訊號挑戰會真係倒數。</p><h3>跟住證據查落去</h3><p>睇故事、問問題，自己做決定。行錯一步，手上用得着嘅證據就會唔同。就算解錯謎題，都可以繼續查。喺碼頭揀啱工作間開張，可以幫你補返欠咗嘅證據。</p><h3>三次訊號挑戰</h3><p>每次開始之後，跟次序撳中五個着燈嘅方格，五吓加埋限時三秒。亦可以用數字掣1–9，方格由左上角開始，逐行數落去。唔想限時，可以喺開始前熄咗計時。切去第二個畫面或者打開選單，倒數就會暫停。其他謎題冇時限。</p><h3>隨時返嚟繼續</h3><p>撳「前情提要」重溫案情。撳「上一幕」可以睇多次，之前嘅決定唔會變。喺「調查手冊」可以睇證據、人物肖像，仲可以揀章節重玩。撳幅插圖就可以放大。喺「設定」打開「原聲音樂」，可以淨係聽配樂。進度儲存喺而家呢個瀏覽器。清除網站資料會清埋存檔，轉用第二個瀏覽器就讀唔到呢度嘅存檔。</p>")+acts(btn('menu',L("Settings","设置","設定"))+go(L("Back","返回","返回"),'close')));return;
  case 'archives':
- show('Reading room',head('The city underneath')+'<p>The Noon Show · 午場 is an original story about a cancelled concert and a disputed day’s pay. The setting and people are fictional. The following notes include discoveries from the later chapters.</p>'+$('#reading').innerHTML+'<h3>Production</h3><p>Story, design and programming by ChatGPT. Original illustrations created with OpenAI image generation. The original score, environmental sounds and effects were generated with Sound. Listen to all 18 tracks in Settings. All game assets run locally in the browser. No microphone, location, trading or account access.</p>'+acts(link('close','Close reading room')));return;
- case 'zoom':show($('.where .mark').textContent,btn('close',pic(sceneNumber,'',plates[sceneNumber]),'gallery','aria-label="Close illustration · '+esc(plates[sceneNumber])+'"'),true);return;
+ show(L("Reading room","阅览室","閱覽室"),head(L("The city underneath","故事背后的城市","故事背後嘅城市"))+L("<p>The Noon Show · 午場 is an original story about a cancelled concert and a disputed day’s pay. The setting and people are fictional. The following notes include discoveries from the later chapters.</p>","<p>《午场》讲的是一场取消的演唱会和一天工钱引发的争议。故事为原创，背景及人物均属虚构。以下笔记会透露后续章节的调查结果。</p>","<p>《午場》係一個原創故事，講一場取消咗嘅演唱會，同一日工錢引起嘅爭拗。故事背景同人物純屬虛構。以下筆記會透露後面幾章查到嘅嘢。</p>")+$('#reading'+(Locale.current||'')).innerHTML+L("<h3>Production</h3><p>Story, design and programming by ChatGPT. Original illustrations created with OpenAI image generation. The original score, environmental sounds and effects were generated with Sound. Listen to all 18 tracks in Settings. All game assets run locally in the browser. No microphone, location, trading or account access.</p>","<h3>制作名单</h3><p>故事、设计与程序由ChatGPT创作。原创插图使用OpenAI图像生成工具绘制。原创配乐、环境声和音效由Sound生成。在“设置”里可以听到全部18首配乐。游戏素材均在浏览器本地运行。游戏不会使用麦克风、获取位置、执行交易或访问账户。</p>","<h3>製作名單</h3><p>故事、設計同程式由ChatGPT創作。原創插圖用OpenAI圖像生成工具繪製。原創配樂、環境聲同音效由Sound生成。喺「設定」可以聽齊18首配樂。所有遊戲素材都喺瀏覽器本機運行。遊戲唔會用你支咪、讀取你嘅位置、進行交易或者存取戶口資料。</p>")+acts(link('close',L("Close reading room","关闭阅览室","離開閱覽室"))));return;
+ case 'zoom':show($('.where .mark').textContent,btn('close',pic(sceneNumber,'',plates[sceneNumber]),'gallery',L("aria-label=\"Close illustration · ","aria-label=\"关闭插图 · ","aria-label=\"關閉插圖 · ")+esc(plates[sceneNumber])+'"'),true);return;
  case 'cast':
- {let [name,age,job,,bio]=cast[i];show('People',pic(i,'wide',name)+head(name)+mark(age+'   /   '+job+'   /   '+trait(i,f))+paragraphs(bio)+acts(link('people','View all portraits')));return}
+ {let [name,age,job,,bio]=cast[i];show(L("People","人物","人物"),pic(i,'wide',name)+head(name)+mark(age+'   /   '+job+'   /   '+trait(i,f))+paragraphs(bio)+acts(link('people',L("View all portraits","查看全部肖像","睇晒所有肖像"))));return}
  case 'people':
- show('Casebook',head('People')+'<div class="faces">'+cast.map(([name],k)=>firstSeen[k]<=S.c?btn('cast:'+k,pic(k)+name+'<small>'+cast[k][2]+' · '+trait(k,f)+'</small>',''):'').join('')+'</div>'+acts(link('journal','Return to casebook')));return;
+ show(L("Casebook","调查手册","調查手冊"),head(L("People","人物","人物"))+'<div class="faces">'+cast.map(([name],k)=>firstSeen[k]<=S.c?btn('cast:'+k,pic(k)+name+'<small>'+cast[k][2]+' · '+trait(k,f)+'</small>',''):'').join('')+'</div>'+acts(link('journal',L("Return to casebook","返回调查手册","返調查手冊"))));return;
  case 'notes':notes();return;
  case 'note':journalNote(i);return;
  case 'pier':
- show('Casebook',head('The ferry bays')+'<p>You can open or improve one room after chapters 3, 8 and 12. Pick a room that can help you check the evidence you’re missing.</p>'+
- stations.map(([t,d,...st],k)=>'<h3>'+t+'</h3>'+(S.build[k]?pic(roomImg(k,S.build[k]),'wide',t)+mark(['','Open','Expanded','Independent'][S.build[k]])+paragraphs(st.slice(0,S.build[k]).join('|')):'<p class="small">Closed</p><p>'+d+'</p>')).join('')+acts(link('journal','Return to casebook')));return;
+ show(L("Casebook","调查手册","調查手冊"),head(L("The ferry bays","码头的三个摊位","碼頭三個攤位"))+L("<p>You can open or improve one room after chapters 3, 8 and 12. Pick a room that can help you check the evidence you’re missing.</p>","<p>第3、8、12章结束后，各有一次机会开设或升级一个工作间。看你还缺什么证据，选一个能帮你核实的地方。</p>","<p>玩完第3、8、12章，每次都可以開設或者升級一間工作間。睇吓你仲差啲乜證據，揀間幫到你查證嘅。</p>")+
+ stations.map(([t,d,...st],k)=>'<h3>'+t+'</h3>'+(S.build[k]?pic(roomImg(k,S.build[k]),'wide',t)+mark(['',L("Open","已开设","已開設"),L("Expanded","已扩充","已擴充"),L("Independent","独立运营","獨立運作")][S.build[k]])+paragraphs(st.slice(0,S.build[k]).join('|')):L("<p class=\"small\">Closed</p><p>","<p class=\"small\">尚未开放</p><p>","<p class=\"small\">未開放</p><p>")+d+'</p>')).join('')+acts(link('journal',L("Return to casebook","返回调查手册","返調查手冊"))));return;
  case 'chapters':
- show('Casebook',head('Your route')+story.slice(0,S.c+1).map((h,k)=>line('contents:'+k,pad(k+1)+' &nbsp; '+h.title,h.place,h.time)).join('')+acts(link('journal','Return to casebook')));return;
+ show(L("Casebook","调查手册","調查手冊"),head(L("Your route","调查路线","調查路線"))+story.slice(0,S.c+1).map((h,k)=>line('contents:'+k,pad(k+1)+' &nbsp; '+h.title,h.place,h.time)).join('')+acts(link('journal',L("Return to casebook","返回调查手册","返調查手冊"))));return;
  case 'contents':contents(i);return;
  case 'read':
- {let [t,prose]=story[i].pages[j];show(story[i].place,pic(scenePicture(i,j,f),'wide',t)+head(t)+paragraphs(phrase(prose,f))+acts((j<8&&(i<S.c||j<S.p)?btn('read:'+i+'-'+(j+1),'Read next'):'')+go('Return to game','close')+(j?link('read:'+i+'-'+(j-1),'Read previous'):'')+link('contents:'+i,'Chapter index')));return}
+ {let [t,prose]=story[i].pages[j];show(story[i].place,pic(scenePicture(i,j,f),'wide',t)+head(t)+paragraphs(phrase(prose,f))+acts((j<8&&(i<S.c||j<S.p)?btn('read:'+i+'-'+(j+1),L("Read next","下一幕","下一幕")):'')+go(L("Return to game","返回游戏","返遊戲"),'close')+(j?link('read:'+i+'-'+(j-1),L("Read previous","上一幕","上一幕")):'')+link('contents:'+i,L("Chapter index","章节目录","章節目錄"))));return}
  case 'branch':
- {let q=story[i].pages.find(q=>q[2]?.choices)[2].choices,k=q.findIndex(x=>f[x[1]]);show('Your decision',pic(branches[i]+k,'wide',q[k][0])+head(q[k][0])+paragraphs(phrase(q[k][2],f))+acts(link('contents:'+i,'Chapter index')));return}
+ {let q=story[i].pages.find(q=>q[2]?.choices)[2].choices,k=q.findIndex(x=>f[x[1]]);show(L("Your decision","你的决定","你嘅決定"),pic(branches[i]+k,'wide',q[k][0])+head(q[k][0])+paragraphs(phrase(q[k][2],f))+acts(link('contents:'+i,L("Chapter index","章节目录","章節目錄"))));return}
  case 'evidence':
- show('Casebook',head('Evidence')+(Object.keys(S.log).length?Object.entries(S.log).map(([k,v])=>'<h3>'+story[k].place+'</h3>'+paragraphs(v)).join(''):'<p>Your first finding will go here after you inspect the delivery ticket.</p>')+acts(link('journal','Return to casebook')));return;
+ show(L("Casebook","调查手册","調查手冊"),head(L("Evidence","证据","證據"))+(Object.keys(S.log).length?Object.entries(S.log).map(([k,v])=>'<h3>'+story[k].place+'</h3>'+paragraphs(localFinding(v))).join(''):L("<p>Your first finding will go here after you inspect the delivery ticket.</p>","<p>查过送货单后，你的第一条调查结果就会记在这里。</p>","<p>查完張送貨單，你第一個發現就會記喺呢度。</p>"))+acts(link('journal',L("Return to casebook","返回调查手册","返調查手冊"))));return;
  case 'record':case 'outcome':
- show('Case summary',head(cmd==='record'?'What will hold up?':endings[S.end][0])+(cmd==='outcome'?paragraphs(endingWhy(S)):'')+receipt()+acts(go('Return','close')));return;
+ show(L("Case summary","案情摘要","案情摘要"),head(cmd==='record'?L("What will hold up?","哪些证据站得住脚？","邊啲證據企得住腳？"):endings[S.end][0])+(cmd==='outcome'?paragraphs(endingWhy(S)):'')+receipt()+acts(go(L("Return","返回","返回"),'close')));return;
  case 'preview':
- show('One signature',pic(168+i,'wide',rulings[i][0])+head(rulings[i][0])+paragraphs(rulings[i][1])+proposal(i,S)+acts(go('Sign the ruling','sign:'+i)+link('close','Think again')));return;
+ show(L("One signature","只差一个签名","爭一個簽名"),pic(168+i,'wide',rulings[i][0])+head(rulings[i][0])+paragraphs(rulings[i][1])+proposal(i,S)+acts(go(L("Sign the ruling","签署裁决","簽署裁決"),'sign:'+i)+link('close',L("Think again","再想想","再諗吓"))));return;
  case 'curtains':
- show('Casebook',head('Endings')+endings.map(([t],k)=>gallery.includes(k)?btn('film:'+k,pic(216+k)+esc(t),'line'):'<div class="line small">'+pad(k+1)+' &nbsp; Unseen</div>').join('')+acts(link('journal','Return to casebook')));return;
+ show(L("Casebook","调查手册","調查手冊"),head(L("Endings","结局","結局"))+endings.map(([t],k)=>gallery.includes(k)?btn('film:'+k,pic(216+k)+esc(t),'line'):'<div class="line small">'+pad(k+1)+L(" &nbsp; Unseen</div>"," &nbsp; 尚未看过</div>"," &nbsp; 未睇過</div>")).join('')+acts(link('journal',L("Return to casebook","返回调查手册","返調查手冊"))));return;
  case 'film':
- {let z=endings[i];show('Finale   /   '+pad(i+1),head(z[0])+z.slice(1).map((txt,k)=>'<div style="margin-top:22px">'+pic(216+9*k+i,'wide',z[0])+paragraphs(txt)+'</div>').join('')+acts(link('curtains','All endings')));return}
+ {let z=endings[i];show(L("Finale   /   ","终场   /   ","終場   /   ")+pad(i+1),head(z[0])+z.slice(1).map((txt,k)=>'<div style="margin-top:22px">'+pic(216+9*k+i,'wide',z[0])+paragraphs(txt)+'</div>').join('')+acts(link('curtains',L("All endings","全部结局","全部結局"))));return}
  case 'restart':case 'new':
- show('A fresh start',head(cmd==='new'?'Start again?':'Replay '+story[i].title+'?')+'<p>Your saved route from this point will be replaced. Endings already seen stay in the casebook.</p>'+acts(go('Replay','yes:'+i)+link('close','Keep this route')));return;
+ show(L("A fresh start","重新开始","重新開始"),head(cmd==='new'?L("Start again?","从头再来吗？","由頭再嚟？"):L("Replay ","重玩章节 · ","重玩章節 · ")+story[i].title+L('?','？','？'))+L("<p>Your saved route from this point will be replaced. Endings already seen stay in the casebook.</p>","<p>从这里起，新的调查路线将覆盖原有存档。已看过的结局仍会保留在调查手册里。</p>","<p>由呢度開始，新嘅調查路線會取代原有存檔。睇過嘅結局會留喺調查手冊入面。</p>")+acts(go(L("Replay","重玩","重玩"),'yes:'+i)+link('close',L("Keep this route","保留当前路线","保留呢條路線"))));return;
  case 'yes':panel.close();recovered=false;rewind(i);return;
  case 'home':panel.close();isHome=true;render();return;
  case 'begin':recovered=false;if(!S)start();else {isHome=false;render()}return;
