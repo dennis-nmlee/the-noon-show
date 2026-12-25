@@ -41,6 +41,26 @@ if(S)migrateNotes(S);
 let savedOpts=read(key+'.opts');
 if(savedOpts)for(const k of Object.keys(opts))if(typeof savedOpts[k]==='boolean')opts[k]=savedOpts[k];
 let unlocked=read(key+'.curtain');if(Array.isArray(unlocked))gallery=[...new Set(unlocked.filter(n=>Number.isInteger(n)&&endings[n]))];
+// Store the most recently completed playthrough of each ending, independent of language.
+const editions={};
+function rememberEnding(s){
+ if(!gallery.includes(s.end))gallery.push(s.end);
+ editions[s.end]={flags:{...s.flags},build:s.build.slice()};
+ put(key+'.editions',editions);
+ put(key+'.curtain',gallery)
+}
+const earlier=read(key+'.editions');
+for(let n=0;n<endings.length;n++){
+ const run=earlier?.[n];
+ if(run&&validBuild(run.build,3)&&run.flags&&typeof run.flags==='object'&&
+   !Array.isArray(run.flags)&&Object.values(run.flags).every(v=>typeof v==='boolean')&&
+   decide(Math.floor(n/3),run.flags,run.build)===n){
+   editions[n]=run;
+   if(!gallery.includes(n))gallery.push(n)
+ }
+}
+// Recover the current completed route from old saves. Older unlocks only kept a title.
+if(S?.mode==='closed'&&!editions[S.end])rememberEnding(S);
 function save(){
  if(!S)return;
  if(put(key,S))put(key+'.copy',S);
@@ -67,7 +87,7 @@ function rewind(c){
 }
 function esc(x){return String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))}
 const paragraphs=x=>String(x).split('|').map(t=>'<p>'+esc(t)+'</p>').join('');
-const path=n=>'art/'+n+'.webp'+(n==='head'?'':'?story=8');
+const path=n=>'art/'+n+'.webp'+(n==='head'?'':n===159?'?story=10':'?story=8');
 function scenePicture(c,p,f) {
  // A blank slip in the control room and a successful time check need different reactions.
  if(c===9&&p===5&&f.trap===false)return 260;
@@ -215,6 +235,28 @@ function storyLinks(c,p){
  return L("<nav class=\"story-tools\" aria-label=\"Story help\">","<nav class=\"story-tools\" aria-label=\"故事导览\">","<nav class=\"story-tools\" aria-label=\"故事導覽\">")+(prev?link('read:'+prev.join('-'),L("Previous scene","上一幕","上一幕")):'')+link('recap',L("Story so far","前情回顾","前情提要"))+'</nav>'
 }
 function openingNum(c,p){return pad(c+1)+' / '+story[c].title}
+function sceneText(c,p,prose,f,b){
+ const renderText=c===14&&p===4?paySlips:copy;
+ let text=phrase(prose,f)+(c===14&&p===0&&b[1]>=2&&(!f.cable||!f.splice)?'|'+(!f.cable?L("The technician at the pier has the other Kit’s statement on her second recorder. It fills in the words you missed. The auditors will still need the original call.","码头的技术员用第二台录音机录下了另一个阿杰的证词。漏掉的几句话补齐了。审计人员仍然要听原来的通话录音。","碼頭個技術員用第二部機錄低咗另一個阿傑嘅口供。漏咗嗰幾句補得返。不過核數師仲要聽返原本嗰段通話錄音。"):L("The technician sends up a strip of paper. She’s checked the time signals on both recorders. The two clicks line up, with the broadcast a fraction behind.","技术员送来一张纸条。她核对了两台录音机的报时信号。两声咔嗒对得上，电视转播稍微慢了一点。","技術員送咗張紙條上嚟。佢對過兩部錄音機嘅報時訊號。兩聲「嗒」對得上，電視轉播慢咗少少。")) :'');
+ if(c===14&&p===1){
+   const lines=text.split('|');
+   lines.splice(-1,0,iceAccount(f,b));
+   text=lines.join('|')
+ }
+ return renderText(text)
+}
+// A reconstructed delivery can clear the ice invoice without replacing the original replay.
+function iceAccount(f,b){
+ if(!record(f,b).delivery){
+   return f.bank?
+    L("Claude releases the undisputed part of Rook’s bill. The balance stays on hold until the pier can verify the delivery.","方总先批了阿珞账上没有争议的部分。余款得等码头核实送货记录。","方生先批咗阿珞張單冇爭議嗰部分。淨低嗰筆，要等碼頭查清楚送貨紀錄先批。"):
+    L("Claude marks the delivery charge for a second check. Rook will have to wait for that money.","方总在运费旁边写了“待复核”。这笔钱，阿珞还得等。","方生喺運費隔籬寫低「待覆核」。呢筆錢，阿珞仲要等。")
+ }
+ const shop=b[2]>=2&&!f.relay&&!(f.melt&&f.tracePour);
+ if(shop)return L("The mechanic and her apprentice have retraced the journey with their cart. Claude clears the ice bill. Rook texts you. “Just in time for the crane payment.”","师徒俩用手推车重走了一遍送货路线。方总批了冰款。阿珞发来一条消息。“刚好赶上交吊车的分期款。”","兩師徒用架手推車照原路行多次。方生批咗張冰單。阿珞傳短訊嚟。「啱啱趕得切供吊機。」");
+ if(!f.relay&&f.melt&&f.tracePour)return L("The builder’s figures and the driver’s times tally. Claude clears the ice bill, including the second trip.","施工队的用量和司机的工时对得上。方总批了冰款，第二趟运费也算在内。","師傅用冰條數同司機張工時表對得上。方生批咗張冰單，第二轉車錢都計埋。");
+ return L("Claude signs off on the ice bill. Rook texts you. “Just in time for the crane payment.”","方总签字批了冰款。阿珞发来一条消息。“刚好赶上交吊车的分期款。”","方生簽名批咗張冰單。阿珞傳短訊嚟。「啱啱趕得切供吊機。」")
+}
 function scene(){
  let {c,p,mode,flags:f,build:b,pick}=S,chapter=story[c],[label,prose,meta={}]=getPage(),n=scenePicture(c,p,f);
  let content='',heading=openingNum(c,p),where=chapter.place,time=chapter.time,foot=L("Chapter ","第","第")+pad(c+1)+L('   /   15','章   /   15','章   /   15'),chapterProgress=(c*9+p+1)/135*100;
@@ -226,7 +268,7 @@ function scene(){
    let commands=choice?choice.map(([text],i)=>btn('pick:'+i,'<span class="no">'+(i?'B':'A')+'</span>'+esc(text),'btn option')).join(''):
    meta.game?go(verbs[c],'game'):go(p<8?L("Continue","继续","繼續"):c===14?L("Consider the ruling","考虑裁决方案","考慮裁決方案"):builds.includes(c)?L("Take the call from the pier","接听码头来电","接碼頭打嚟嘅電話"):L("Next · ","下一站 · ","下一站 · ")+story[c+1].place);
    if(p===8)commands+=link('note:'+c,L("Field note · ","走访笔记 · ","走訪筆記 · ")+chapter.note[0]);
-   content=title(label)+(Number.isInteger(meta.who)?person(meta.who):'')+(c===14&&p===4?paySlips:copy)(phrase(prose,f)+(c===14&&p===0&&b[1]>=2&&(!f.cable||!f.splice)?'|'+(!f.cable?L("The technician at the pier has the other Kit’s statement on her second recorder. It fills in the words you missed. The auditors will still need the original call.","码头的技术员用第二台录音机录下了另一个阿杰的证词。漏掉的几句话补齐了。审计人员仍然要听原来的通话录音。","碼頭個技術員用第二部機錄低咗另一個阿傑嘅口供。漏咗嗰幾句補得返。不過核數師仲要聽返原本嗰段通話錄音。"):L("The technician sends up a strip of paper. She’s checked the time signals on both recorders. The two clicks line up, with the broadcast a fraction behind.","技术员送来一张纸条。她核对了两台录音机的报时信号。两声咔嗒对得上，电视转播稍微慢了一点。","技術員送咗張紙條上嚟。佢對過兩部錄音機嘅報時訊號。兩聲「嗒」對得上，電視轉播慢咗少少。")) :''))+act(commands)+storyLinks(c,p)
+   content=title(label)+(Number.isInteger(meta.who)?person(meta.who):'')+sceneText(c,p,prose,f,b)+act(commands)+storyLinks(c,p)
  }else if(mode==='after'){
    let row=meta.choices[pick];n=branches[c]+pick;heading=L("Your decision","你的决定","你嘅決定");label=row[0];
    content=title(label)+person(row[3])+copy(phrase(row[2],f))+act(go(L("Continue","继续","繼續"))+(p===8?link('note:'+c,L("Read field note","阅读走访笔记","睇走訪筆記")):''));
@@ -316,11 +358,15 @@ function menu(){
 function receipt(){
  const r=record(S.flags,S.build);
  return [
- [L("Wages","工资","薪金"),r.paper?L("Your records show how to check each person’s outstanding pay.","有了这些记录，可以逐一核对每人还差多少工资。","有呢啲紀錄，就可以逐個對返仲爭幾多糧。"):L("A clerk still needs to verify the payroll.","还得找文员核实工资表。","仲要搵文員對糧單。")],
+ [L("Wages","工资","薪金"),S.mode==='closed'?payrollFinding(S):r.paper?L("Your records show how to check each person’s outstanding pay.","有了这些记录，可以逐一核对每人还差多少工资。","有呢啲紀錄，就可以逐個對返仲爭幾多糧。"):L("A clerk still needs to verify the payroll.","还得找文员核实工资表。","仲要搵文員對糧單。")],
  [L("Recording","录音","錄音"),r.sound?L("Independent evidence backs the timing and source of the applause.","有独立证据能确认掌声从哪里传来、何时响起。","有獨立證據證實啲掌聲喺邊度傳嚟、幾時響起。"):L("The committee needs another way to confirm where the sound came from.","委员会还得找别的办法确认声音的来源。","委員會仲要諗其他辦法確認把聲由邊度嚟。")],
  [L("Who was there","谁在场","邊個喺度"),r.consent?L("An independent record links the crew list to Room 204.","另一份独立记录证明名单上的工人去过204号化妆间。","有另一份獨立紀錄證明名單上嘅工友去過204號化妝間。"):L("You have the order but no second check of the names in Room 204.","你有订单，但还没找到另一份记录核对204号化妆间的人员名单。","你有張單，但未搵到另一份紀錄核對204號化妝間嘅名單。")],
- [L("Ice delivery","送冰记录","送冰紀錄"),r.delivery?L("You can trace the ice from the plant to the stadium.","从冰厂到红馆，冰的去向都查清楚了。","由冰廠到紅館，成程點送都查清楚喇。"):L("Part of the delivery still needs an independent check.","运送途中有一段还需要另找证据核实。","運送途中仲有一段要搵多份證據核實。")],
- [L("The original records","原始记录","原始紀錄"),r.chain?L("You saved the loading replay, the call and five frames of video.","你保存了装车回放、通话录音和五帧画面。","你留低咗上貨翻播、通話錄音同五格畫面。"):L("At least one of the loading record, call or video has gaps. A wider review requires all three originals.","装车记录、通话录音和录像，至少有一样不完整。要扩大调查范围，三份原件缺一不可。","上貨紀錄、通話錄音同段片，最少有一樣唔齊。要擴大調查範圍，三份原件一份都少唔得。")],
+ [L("Ice delivery","送冰记录","送冰紀錄"),S.mode==='closed'?iceAccount(S.flags,S.build):r.delivery?L("You can trace the ice from the plant to the stadium.","从冰厂到红馆，冰的去向都查清楚了。","由冰廠到紅館，成程點送都查清楚喇。"):L("Part of the delivery still needs an independent check.","运送途中有一段还需要另找证据核实。","運送途中仲有一段要搵多份證據核實。")],
+ [L("The original records","原始记录","原始紀錄"),r.chain?L("You saved the loading replay, the call and five frames of video.","你保存了装车回放、通话录音和五帧画面。","你留低咗上貨翻播、通話錄音同五格畫面。"):L("A wider review requires all three originals. You missed ","扩大调查需要三份原始记录。还缺","擴大調查要有齊三份原始紀錄。仲欠")+gapList([
+  !S.flags.relay&&L("the loading replay (Ch. 2)","装车回放（第2章）","裝車段片（第2章）"),
+  !S.flags.cable&&L("the recorded call (Ch. 9)","通话录音（第9章）","通話錄音（第9章）"),
+  !S.flags.feed&&L("the five camera frames (Ch. 14)","五帧画面（第14章）","五格畫面（第14章）")
+ ].filter(Boolean))+L(".","。","。")],
  [L("Earlier shows","以前的演出","以前啲演出"),S.mode==='closed'?(S.end===0?L("The committee reopened twelve years of files.","委员会重查了过去十二年的档案。","委員會翻查咗過去十二年嘅檔案。"):!S.flags.selfReport?L("Your report covered Sunday alone.","你的报告只涉及星期日的演出。","你份報告淨係講星期日嗰場。"):S.end>=3?L("You requested a review, but your final proposal left earlier cases closed.","你申请过复查，但最后选的方案没有重启旧案。","你申請過翻查，但最後揀嗰個方案冇重開舊案。"):L("The public ruling didn’t reopen the old files.","公开裁决没有重启旧案。","公開裁決冇重開舊案。")):!S.flags.selfReport?L("You asked for a ruling on Sunday alone.","你只要求委员会就星期日的演出作出裁决。","你淨係要求委員會裁決星期日嗰場。"):!r.review?L("Your review request needs your signature on the forecast, extra hearing time or a third wage clerk.","要申请复查，得由你签署预测，或争取更多发言时间，或在码头增派第三名核薪文员。","要申請翻查，你要親自簽份預測、爭取多啲發言時間，或者派第三個核薪文員去碼頭。做到一樣就得。"):decide(0,S.flags,S.build)===0?L("Only a public ruling can open the twelve-year review. You have the records and signatures it needs.","只有公开裁决能启动十二年的复查。你已经拿到了所需的记录和签名。","要翻查十二年嘅檔案，一定要公開裁決。需要嘅紀錄同簽名你都攞齊喇。"):L("You have time to ask, but the review still needs a complete file and a joint report.","时间够你提出申请，但复查还需要完整的档案和联名报告。","夠時間提出申請，不過要翻查，仲要有齊檔案同一份聯名報告。")],
  [L("A witness for a new show","新演出的证人","新一場演出嘅證人"),r.witness?L("You have a witness and the video to back their account.","你找到了证人，也有录像印证证词。","你搵到證人，亦有段片做佐證。"):L("You’re missing a witness or the full recording needed to support a live broadcast.","想再直播，还缺证人或完整的录像。","想再做直播，仲欠證人或者完整嘅錄影。")]
  ].map(([t,d])=>'<div class="details"><b>'+t+'</b><p>'+d+'</p></div>').join('')
@@ -398,11 +444,13 @@ function action(a){
  show(L("Casebook","调查手册","調查手冊"),head(L("Your route","调查路线","調查路線"))+story.slice(0,S.c+1).map((h,k)=>line('contents:'+k,pad(k+1)+' &nbsp; '+h.title,h.place,h.time)).join('')+acts(link('journal',L("Return to casebook","返回调查手册","返調查手冊"))));return;
  case 'contents':contents(i);return;
  case 'read':
- {let [t,prose]=story[i].pages[j];show(story[i].place,pic(scenePicture(i,j,f),'wide',t)+head(t)+paragraphs(phrase(prose,f))+acts((j<8&&(i<S.c||j<S.p)?btn('read:'+i+'-'+(j+1),L("Read next","下一幕","下一幕")):'')+go(L("Return to game","返回游戏","返遊戲"),'close')+(j?link('read:'+i+'-'+(j-1),L("Read previous","上一幕","上一幕")):'')+link('contents:'+i,L("Chapter index","章节目录","章節目錄"))));return}
+ {let [t,prose]=story[i].pages[j];show(story[i].place,pic(scenePicture(i,j,f),'wide',t)+head(t)+sceneText(i,j,prose,f,S.build)+acts((j<8&&(i<S.c||j<S.p)?btn('read:'+i+'-'+(j+1),L("Read next","下一幕","下一幕")):'')+go(L("Return to game","返回游戏","返遊戲"),'close')+(j?link('read:'+i+'-'+(j-1),L("Read previous","上一幕","上一幕")):'')+link('contents:'+i,L("Chapter index","章节目录","章節目錄"))));return}
  case 'branch':
  {let q=story[i].pages.find(q=>q[2]?.choices)[2].choices,k=q.findIndex(x=>f[x[1]]);show(L("Your decision","你的决定","你嘅決定"),pic(branches[i]+k,'wide',q[k][0])+head(q[k][0])+paragraphs(phrase(q[k][2],f))+acts(link('contents:'+i,L("Chapter index","章节目录","章節目錄"))));return}
  case 'evidence':
- show(L("Casebook","调查手册","調查手冊"),head(L("Evidence","证据","證據"))+(Object.keys(S.log).length?Object.entries(S.log).map(([k,v])=>'<h3>'+story[k].place+'</h3>'+paragraphs(localFinding(v))).join(''):L("<p>Your first finding will go here after you inspect the delivery ticket.</p>","<p>查过送货单后，你的第一条调查结果就会记在这里。</p>","<p>查完張送貨單，你第一個發現就會記喺呢度。</p>"))+acts(link('journal',L("Return to casebook","返回调查手册","返調查手冊"))));return;
+ show(L("Casebook","调查手册","調查手冊"),head(L("Evidence","证据","證據"))+
+ (S.mode==='closed'?'<div class="details"><b>'+L("Sunday’s pay","星期日的工资","星期日份糧")+'</b>'+paragraphs(payrollFinding(S))+'</div>':'')+
+ (Object.keys(S.log).length?L('<p class="small">Notes from the investigation, before the ruling.</p>','<p class="small">以下记录写于调查期间，早于最终裁决。</p>','<p class="small">以下係調查嗰陣寫低嘅紀錄，當時仲未有裁決。</p>')+Object.entries(S.log).map(([k,v])=>'<h3>'+story[k].place+'</h3>'+paragraphs(localFinding(v))).join(''):L("<p>Your first finding will go here after you inspect the delivery ticket.</p>","<p>查过送货单后，你的第一条调查结果就会记在这里。</p>","<p>查完張送貨單，你第一個發現就會記喺呢度。</p>"))+acts(link('journal',L("Return to casebook","返回调查手册","返調查手冊"))));return;
  case 'record':case 'outcome':
  show(L("Case summary","案情摘要","案情摘要"),head(cmd==='record'?L("What will hold up?","哪些证据站得住脚？","邊啲證據企得住腳？"):endings[S.end][0])+(cmd==='outcome'?paragraphs(endingWhy(S)):'')+receipt()+acts(go(L("Return","返回","返回"),'close')));return;
  case 'preview':
@@ -410,7 +458,17 @@ function action(a){
  case 'curtains':
  show(L("Casebook","调查手册","調查手冊"),head(L("Endings","结局","結局"))+endings.map(([t],k)=>gallery.includes(k)?btn('film:'+k,pic(216+k)+esc(t),'line'):'<div class="line small">'+pad(k+1)+L(" &nbsp; Unseen</div>"," &nbsp; 尚未看过</div>"," &nbsp; 未睇過</div>")).join('')+acts(link('journal',L("Return to casebook","返回调查手册","返調查手冊"))));return;
  case 'film':
- {let z=endings[i];show(L("Finale   /   ","终场   /   ","終場   /   ")+pad(i+1),head(z[0])+z.slice(1).map((txt,k)=>'<div style="margin-top:22px">'+pic(216+9*k+i,'wide',z[0])+paragraphs(txt)+'</div>').join('')+acts(link('curtains',L("All endings","全部结局","全部結局"))));return}
+ {
+   const z=endings[i],saved=editions[i];
+   const run=saved?{...saved,end:i,mode:'closed'}:null;
+   const caption=run?'':'<p class="small">'+L("Original synopsis. This earlier save kept the title but not your decisions.","结局梗概。旧存档只保留了结局名称，没有保存当时的选择。","結局簡介。舊存檔淨係留低結局個名，冇記低你當時點揀。")+'</p>';
+   const pages=z.slice(1).map((txt,k)=>{
+     const prose=run?finalScene({...run,ep:k},txt):txt;
+     return '<div style="margin-top:22px">'+pic(216+9*k+i,'wide',z[0])+paragraphs(prose)+'</div>'
+   }).join('');
+   const why=run?'<aside class="details decision-note"><b>'+L("What your choice changed","你的选择改变了什么","你嘅選擇改變咗乜嘢")+'</b>'+paragraphs(endingWhy(run))+'</aside>':'';
+   show(L("Finale   /   ","终场   /   ","終場   /   ")+pad(i+1),head(z[0])+caption+pages+why+acts(link('curtains',L("All endings","全部结局","全部結局"))));return
+ }
  case 'restart':case 'new':
  show(L("A fresh start","重新开始","重新開始"),head(cmd==='new'?L("Start again?","从头再来吗？","由頭再嚟？"):L("Replay ","重玩章节 · ","重玩章節 · ")+story[i].title+L('?','？','？'))+L("<p>Your saved route from this point will be replaced. Endings already seen stay in the casebook.</p>","<p>从这里起，新的调查路线将覆盖原有存档。已看过的结局仍会保留在调查手册里。</p>","<p>由呢度開始，新嘅調查路線會取代原有存檔。睇過嘅結局會留喺調查手冊入面。</p>")+acts(go(L("Replay","重玩","重玩"),'yes:'+i)+link('close',L("Keep this route","保留当前路线","保留呢條路線"))));return;
  case 'yes':panel.close();recovered=false;rewind(i);return;
@@ -424,7 +482,7 @@ function action(a){
  case 'sign':
  panel.close();S.end=decide(i,f,S.build);S.ep=0;S.mode='ending';cue('bell');break;
  case 'ep':
- if(S.ep===3){S.mode='closed';if(!gallery.includes(S.end))gallery.push(S.end);put(key+'.curtain',gallery)}else S.ep++;
+ if(S.ep===3){S.mode='closed';rememberEnding(S)}else S.ep++;
  break;
  case 'retry':S.mode='rule';break;
  default:return

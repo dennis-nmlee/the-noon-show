@@ -143,7 +143,7 @@ const ReadTest=(()=>{
  function clear(){
   if(!key.endsWith('.study')){notice(L("This test cannot be erased safely from the current page.","无法在当前页面安全清除这次试玩的记录。","喺呢一頁無法安全清除今次試玩嘅紀錄。"));return}
   try{
-   for(const suffix of ['.notes','.copy','.curtain','.opts','.score',''])storage().removeItem(key+suffix)
+   for(const suffix of ['.notes','.copy','.curtain','.editions','.opts','.score',''])storage().removeItem(key+suffix)
   }catch{notice(L("This browser blocked storage access. You can still leave the playtest.","浏览器阻止了对存储空间的访问。你仍可退出试玩。","瀏覽器唔畀存取儲存空間。你仍然可以離開試玩。"));return}
   exit()
  }

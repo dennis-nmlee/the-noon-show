@@ -74,6 +74,7 @@
       cancelAnimationFrame(raf);
       root.removeEventListener('click',onClick);
       root.removeEventListener('keydown',onKey);
+      dialog?.removeEventListener('close',focusSignal);
       document.removeEventListener('visibilitychange',onVisible);
       window.removeEventListener('pagehide',pause);
       window.removeEventListener('blur',pause);
@@ -119,7 +120,7 @@
     }
     function onVisible() { if(document.hidden)pause(); }
     function press(key) {
-      if (dead || acting) return;
+      if (dead || acting || dialog?.open) return;
       acting=true;
       try {
         const i=Number(key.match(/\d+$/)?.[0]||0);
@@ -137,7 +138,7 @@
       cable:[L("Keep the call connected","别让电话断线","唔好畀通電話斷線"),L("Switch channels as each cable car passes. You need a clear recording of the other Kit’s account.","每有一辆缆车经过就切换频道。你得把另一个阿杰的话录清楚。","每逢有架纜車經過就轉台。你要錄清楚另一個阿傑講嘅嘢。"),[3,2,7,0,5],
         'The other Kit’s voice comes through clearly. You can put a complete recording of his reply in the case file.',
         'A cable car cuts across the signal. The recording has gaps. You’ll have to ask the other Kit to repeat his answer.'],
-      feed:[L("Who can Ada see?","阿达看得见谁？","阿達見到邊個？"),L("Save five frames from the director’s private video before the machine records over them.","趁录像机还没覆盖导演的私人录像，截下五帧画面。","趁部機未洗咗導演段私人錄影，保存五格畫面。"),[8,1,6,4,2],
+      feed:[L("Who can Ada see?","阿达看得见谁？","阿達見到邊個？"),L("The archive puts a star on each frame you need to save from the director’s isolated camera feed.","录像库用星号标出导播专线录像里要保存的五帧画面。","錄影庫喺導播專線錄影入面，用星號標出要留低嘅五格畫面。"),[8,1,6,4,2],
         'You save all five frames for the investigation. They show the other Ada watching the crew in our dressing room. The pictures stay private.',
         'You missed part of the video. You can hear the pause in Ada’s song, but you’ll need Yan to tell you what Ada saw.']
     };
@@ -145,6 +146,15 @@
     const activeTarget=()=>timed[2][s.hits];
     const dialog=document.querySelector('#panel');
     let deadline=0;
+    function focusSignal(){
+      // A language change replaces the grid while the dialog is open.
+      if(dead||!root.isConnected||dialog?.open||!s.active)return;
+      const screen=part('.pb-screen');
+      const target=s.paused?part('[data-p="start"]'):screen;
+      target.focus({preventScroll:true});
+      const rect=screen.getBoundingClientRect();
+      if(rect.top<0||rect.bottom>innerHeight)screen.scrollIntoView({block:'center',behavior:'instant'});
+    }
     function expire(){finish(false,timed[4])}
     // Save the remaining budget. Wall time spent behind a menu or off the page never counts.
     function remaining(){return Math.min(3000,Math.max(0,deadline-performance.now()))}
@@ -223,10 +233,7 @@
         const pace=part('[data-p="pace"]');
         if(pace)pace.style.visibility='hidden';
         paintSignal();
-        const screen=part('.pb-screen');
-        screen.focus({preventScroll:true});
-        const rect=screen.getBoundingClientRect();
-        if(rect.top<0||rect.bottom>innerHeight)screen.scrollIntoView({block:'center',behavior:'instant'});
+        focusSignal();
         deadline=performance.now()+s.left;
         saveSignal();tick();
       }else if(k.startsWith('tap')&&s.active&&!s.paused&&i===activeTarget()){
@@ -477,7 +484,7 @@
     function market() {
       addDefault({picks:[]});
       const {price,stress,series}=mark();
-      render(board(L("Time for the crew","为工人争取发言时间","幫工友爭取發言時間"),L("Pick <b>three forecasts</b>. Reach <b>HK$11.50</b> or more and keep risk at or below <b>HK$7m</b>. Nisha holds a million shares. Cancellation drops each one to HK$6.","选<b>三项预测</b>，让股价达到<b>11.50港元</b>或以上，风险不超过<b>700万港元</b>。妮莎持有100万股。如果巡演取消，每股就跌到6港元。","揀<b>三項預測</b>，推高股價到<b>11.50港元</b>或以上，風險唔好超過<b>700萬港元</b>。妮莎揸住100萬股。巡唱一取消，每股就跌到6港元。"),
+      render(board(L("Time for the crew","为工人争取发言时间","幫工友爭取發言時間"),L("Pick <b>three forecasts</b>. Reach <b>HK$11.50</b> or more and keep risk at or below <b>HK$7m</b>. Cold Front’s new lorry leases depend on the tour’s freight contract. If the tour is cancelled, the fund’s million shares fall to HK$6 each.","选<b>三项预测</b>，让股价达到<b>11.50港元</b>或以上，风险不超过<b>700万港元</b>。冷锋物流保住巡演货运合同，才会增租货车。巡演一旦取消，基金持有的100万股就会跌到每股6港元。","揀<b>三項預測</b>，推高股價到<b>11.50港元</b>或以上，風險唔好超過<b>700萬港元</b>。冷鋒物流保得住巡唱份貨運合約，先會租多幾架貨車。巡唱一取消，基金揸住嗰100萬股就會跌到每股6港元。"),
         paper(fine(L("Cold Front · Simulation only","冷锋物流 · 模拟交易","冷鋒物流 · 模擬交易"))+
           row(large(hk(price)),'<strong class="'+(stress>7?'pb-fail':'pb-good')+'">$'+(Locale.current?stress*100:stress)+L("m / $7m risk</strong>","万 / $700万风险上限</strong>","萬 / $700萬風險上限</strong>"))+
           L("<div class=\"pb-bars\" role=\"img\" aria-label=\"Simulated prices ","<div class=\"pb-bars\" role=\"img\" aria-label=\"模拟股价 ","<div class=\"pb-bars\" role=\"img\" aria-label=\"模擬股價 ")+series.map(hk).join(', ')+'">'+
@@ -626,6 +633,7 @@
     root.addEventListener('click',onClick);
     root.addEventListener('keydown',onKey);
     if(timed){
+      dialog?.addEventListener('close',focusSignal);
       document.addEventListener('visibilitychange',onVisible);
       window.addEventListener('pagehide',pause);
       window.addEventListener('blur',pause);
