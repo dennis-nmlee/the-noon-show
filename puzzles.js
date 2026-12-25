@@ -541,7 +541,7 @@
 
     function bell() {
       addDefault({felt:false});
-      render(board(L("The tailor’s bell","裁缝的铃","裁縫個鐘"),L("A brass bell sits on a square of green felt. All five little lamps above it are lit. The tailor has left a card beside the bell. <b>PLEASE DO NOT RING.</b>","绿毡上放着一只铜铃。上方五盏小灯全亮着。裁缝在旁边留了张卡片，写着<b>请勿按铃</b>。","塊綠氈上面放咗個銅鐘。上面五盞燈仔着晒。裁縫留低張卡，寫住<b>請勿按鐘</b>。"),
+      render(board(L("The tailor’s bell","裁缝的铃","裁縫個鐘"),L("A brass bell sits on a square of green felt. All five little lamps above it are lit. At the foot of the list inside the card, the tailor has written <b>PLEASE DO NOT RING.</b>","绿毡上放着一只铜铃。上方五盏小灯全亮着。裁缝在卡片内页的名单下写了四个字，<b>请勿按铃</b>。","塊綠氈上面放咗個銅鐘。上面五盞燈仔着晒。張卡入面，裁縫喺名單下面寫咗四個字，<b>請勿按鐘</b>。"),
         L("<div class=\"pb-lamps\" aria-label=\"Five lamps, all lit\"><i></i><i></i><i></i><i></i><i></i></div>","<div class=\"pb-lamps\" aria-label=\"五盏灯全部亮着\"><i></i><i></i><i></i><i></i><i></i></div>","<div class=\"pb-lamps\" aria-label=\"五盞燈着晒\"><i></i><i></i><i></i><i></i><i></i></div>")+
         btn('ring',L("Ring","按铃","撳鐘"),'pb-bell')+
         (s.felt?paper(fine(L("Under the felt","绿毡下面","綠氈底"))+para(L("A wire connects the bell to the telephone switchboard. The tailor has pencilled a name beside the claims extension. <b>Kit Lau · Other Hong Kong</b>.","一根电线把铜铃接到了电话总机。理赔部分机旁边，裁缝用铅笔写着<b>刘杰 · 另一个香港</b>。","有條電線由個鐘駁到電話總機。理賠部分機隔籬，裁縫用鉛筆寫住<b>劉傑 · 另一個香港</b>。"))):
