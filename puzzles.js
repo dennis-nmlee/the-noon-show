@@ -490,7 +490,7 @@
         next('Submit the forecast',s.picks.length!==3)+rest('Decline the exercise','decline')));
     }
     function playMarket(k,i) {
-      if (k==='decline') return finish(false,'You leave without submitting a forecast. The crew keep their usual speaking time at the hearing.');
+      if (k==='decline') return finish(false,'You decide against submitting a forecast. The crew keep their usual speaking time at the hearing.');
       if (k==='submit') {
         const {price,stress}=mark();
         if (stress>7) return finish(false,'Your forecast puts HK$'+stress+' million at risk. The fund’s limit is HK$7 million, so the crew get no extra time at the hearing.');

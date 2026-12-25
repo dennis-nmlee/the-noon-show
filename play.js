@@ -67,8 +67,7 @@ function rewind(c){
 }
 function esc(x){return String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))}
 const paragraphs=x=>String(x).split('|').map(t=>'<p>'+esc(t)+'</p>').join('');
-const path=n=>'art/'+n+'.webp'+(changedArt.has(n)?'?story=6':'');
-const changedArt=new Set([10,13,23,24,114,123,130,140,161,208,211,214,215,224]);
+const path=n=>'art/'+n+'.webp'+(n==='head'?'':'?story=8');
 function scenePicture(c,p,f) {
  // A blank slip in the control room and a successful time check need different reactions.
  if(c===9&&p===5&&f.trap===false)return 260;
@@ -81,7 +80,8 @@ function resultPicture(c,f) {
  if(c===9&&!f.trap)return 264;
  if(c===14&&!f.audit)return 262;
  if(c===5&&!f.route)return 257;
- if(c===10)return 256;
+ if(c===3&&!f.tiles)return 266;
+ if(c===10)return f.bell?256:265;
  if(c===13&&!f.feed)return 258;
  return results[c]
 }
@@ -244,7 +244,7 @@ function scene(){
    content=title(label)+copy('The producer still owes money for Sunday’s applause. At four the TV station will pay him unless the committee intervenes. Your report can persuade them to hold money back, but you can’t order him to pay.|Choose a proposal to see how your evidence affects it. You can still change your mind. The video stays sealed.')+
     act(rulings.map((r,i)=>btn('preview:'+i,pic(i+168)+esc(r[0]),'btn tile')).join('')+link('record','Review your evidence'))
  }else if(mode==='ending'){
-   let e=endings[S.end];n=(24+S.ep)*9+S.end;where='Hong Kong';time=S.ep===0?'16:00':'Later';heading='Final scene   /   '+(S.ep+1)+' of 4';label=e[0];foot='The decision   /   '+rulings[Math.floor(S.end/3)][0];
+   let e=endings[S.end];n=(24+S.ep)*9+S.end;where='Hong Kong';time=S.ep===0?'From 16:00':'Later';heading='Final scene   /   '+(S.ep+1)+' of 4';label=e[0];foot='The decision   /   '+rulings[Math.floor(S.end/3)][0];
    content=title(label)+copy(finalScene(S,e[1+S.ep]))+(S.ep===3?'<aside class="details decision-note"><b>What your choice changed</b>'+paragraphs(endingWhy(S))+'</aside>':'')+act(go(S.ep===3?'Curtain call':'Continue','ep'))
  }else if(mode==='closed'){
    n=(27*9+S.end);heading='Curtain call';time='Later';where='Hong Kong';label=endings[S.end][0];
@@ -372,7 +372,7 @@ function action(a){
  case 'journal':journal();return;
  case 'recap':recap();return;
  case 'guide':
- show('How to play',pic(8,'wide','The ice delivery')+head('Who should pay the crew?')+
+ show('How to play',pic(8,'wide',plates[8])+head('Who should pay the crew?')+
  '<p>You’re Kit Lau, an insurance investigator. A flood cancelled a concert at Hung Hom. By 4 pm, find out what 63 people did after the cancellation and who owes them money. The office needs your help with a tonne of ice that arrived after the show was cancelled. Only the three signal games have a real timer.</p><h3>Follow the evidence</h3><p>Read, ask questions and make your own decisions. A mistake changes the evidence you can rely on. You can keep investigating even if you get a puzzle wrong. Choose what to build at the pier to make up for missing evidence.</p><h3>Three brief signals</h3><p>After you start each signal, touch the five lit squares in succession within three seconds total. Use the number keys 1–9 from top left or turn the timer off before you begin. The clock pauses if you leave the game or open the menu. The other games have no deadline.</p><h3>Come back at any time</h3><p>Tap Story so far for a recap. Previous scene lets you reread without changing a decision. The book holds your evidence, portraits and chapter replays. Tap an illustration to enlarge it. In Settings, open Soundtrack to hear the music on its own. Progress saves in this browser. Clearing site data or using a different browser separates your saves.</p>'+acts(btn('menu','Settings')+go('Back','close')));return;
  case 'archives':
  show('Reading room',head('The city underneath')+'<p>The Noon Show · 午場 is an original story about a cancelled concert and a disputed day’s pay. The setting and people are fictional. The following notes include discoveries from the later chapters.</p>'+$('#reading').innerHTML+'<h3>Production</h3><p>Story, design and programming by ChatGPT. Original illustrations created with OpenAI image generation. The original score, environmental sounds and effects were generated with Sound. Listen to all 18 tracks in Settings. All game assets run locally in the browser. No microphone, location, trading or account access.</p>'+acts(link('close','Close reading room')));return;
