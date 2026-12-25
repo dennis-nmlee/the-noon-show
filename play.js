@@ -249,7 +249,16 @@ function storyLinks(c,p){
 function openingNum(c,p){return pad(c+1)+' / '+story[c].title}
 function sceneText(c,p,prose,f,b){
  const renderText=c===14&&p===4?paySlips:copy;
- let text=phrase(prose,f)+(c===14&&p===0&&b[1]>=2&&(!f.cable||!f.splice)?'|'+(!f.cable?L("The technician at the pier has the other Kit’s statement on her second recorder. It fills in the words you missed. The auditors will still need the original call.","码头的技术员用第二台录音机录下了另一个阿杰的证词。漏掉的几句话补齐了。审计人员仍然要听原来的通话录音。","碼頭個技術員用第二部機錄低咗另一個阿傑嘅口供。漏咗嗰幾句補得返。不過核數師仲要聽返原本嗰段通話錄音。"):L("The technician sends up a strip of paper. She’s checked the time signals on both recorders. The two clicks line up, with the broadcast a fraction behind.","技术员送来一张纸条。她核对了两台录音机的报时信号。两声咔嗒对得上，电视转播稍微慢了一点。","技術員送咗張紙條上嚟。佢對過兩部錄音機嘅報時訊號。兩聲「嗒」對得上，電視轉播慢咗少少。")) :'');
+ let text=phrase(prose,f);
+ if(c===14&&p===0&&b[1]>=2){
+   if(!f.cable)text+='|'+L("The pier technician plays the other Kit’s follow-up statement. It fills the gaps for today. A wider audit would still need his first reading of the log.","码头的技术员放出另一个阿杰补录的证词。今天的听证会可以采信。要查往年的账，仍须有他第一次宣读记录的原声。","碼頭個技術員播返另一個阿傑補錄嗰段口供。今日聆訊用得，但要查舊帳，仍然要有佢第一次讀紀錄嗰段原聲。");
+   if(!f.splice)text+='|'+L("Paz sends the clock readings to the pier, with just the two clicks from each track. On her second recorder the technician lines them up against the 11:45 signal. Room 204 comes first. The broadcast follows a fraction later. No private voices leave the booth.","帕斯把各台机器的读数发给码头，声音只截取了两下咔嗒。技术员用第二台录音机，按11:45的报时信号重新对齐。204室先响，电视转播慢了半拍。私下谈话的声音都留在试听间里。","柏斯將各部機嘅鐘數傳去碼頭，聲就淨係剪咗兩聲「嗒」。技術員用第二部機，跟返11:45嘅報時聲對齊。204室先響，電視慢咗少少。佢哋私底下講嘅嘢，一句都冇傳出去。");
+ }
+ if(c===14&&p===8){
+   const lines=text.split('|');
+   lines.splice(2,0,attendance(f,b));
+   text=lines.join('|')
+ }
  if(c===14&&p===1){
    const lines=text.split('|');
    lines.splice(-1,0,iceAccount(f,b));
@@ -257,23 +266,31 @@ function sceneText(c,p,prose,f,b){
  }
  return renderText(text)
 }
-// A reconstructed delivery can clear the ice invoice without replacing the original replay.
+// The other office can rule out payment. Attendance needs local evidence.
+function attendance(f,b){
+ if(f.roomOrder)return L("You check the private list attached to Yan’s socket order. All three signed in at Room 204.","你核对了插座使用许可所附的保密名单。三个人都在204室签过到。","你對返插座許可單附住嗰份保密名單，三個人都喺204室簽過到。");
+ if(f.clipLodge)return L("You and the crew’s representative check the roll call. All three answered in Room 204.","你和工人代表核对了204室的点名录音，三人都答了到。","你同工友代表對過204室點名嗰段錄音，三個人都有應到。");
+ if(f.deal)return L("You check the three local claim numbers against Yan’s signed statement. She had all three in Room 204.","你拿三个本地索赔编号核对阿欣签过字的证词。她确认三个人都在204室。","你攞三個本地索償編號對返阿欣簽過名份口供。佢確認三個人都喺204室。");
+ if(b[0]>=2)return L("At the pier one clerk reads the three claim numbers. The other checks the attendance statements. All three worked in Room 204.","码头的一名职员念出三个索赔编号，另一人核对出勤证词。三人都在204室工作过。","碼頭一個職員讀出三個索償編號，另一個對出勤口供。三個都喺204室開過工。");
+ if(record(f,b).witness)return L("The crew’s representative has identified all three in the five frames. A witness can confirm the link. That’s enough for the committee to hear them together. A private settlement still needs a written attendance check.","工人代表私下看过五帧画面，认出了三个人。另有证人可以确认连线。委员会可以合并审理，私下和解仍须有书面的出勤证明。","工友代表私底下睇過五格畫面，認得晒三個人。仲有證人可以確認條線接通咗。委員會可以一齊審，但私下和解仲要書面出勤證明。");
+ return L("That settles who got paid on the other side. The offer proves the three here took the job. You still need someone to confirm they were in Room 204.","另一边的钱付给了谁，已经清楚了。这边三个人接了活，聘用单上有记录。可还得有人证明他们当时确实在204室。","另一邊筆錢畀咗邊個，清楚喇。呢邊三個接咗份工，張聘用單寫明。但仲要有人證實佢哋當時真係喺204室。");
+}
+// A departure stamp can corroborate the driver but cannot replace the original for an audit.
 function iceAccount(f,b){
- if(!record(f,b).delivery){
-   return f.bank?
-    L("Claude releases the undisputed part of Rook’s bill. The balance stays on hold until the pier can verify the delivery.","方总先批了阿珞账上没有争议的部分。余款得等码头核实送货记录。","方生先批咗阿珞張單冇爭議嗰部分。淨低嗰筆，要等碼頭查清楚送貨紀錄先批。"):
-    L("Claude marks the delivery charge for a second check. Rook will have to wait for that money.","方总在运费旁边写了“待复核”。这笔钱，阿珞还得等。","方生喺運費隔籬寫低「待覆核」。呢筆錢，阿珞仲要等。")
+ const cleared=record(f,b).delivery;
+ if(!cleared){
+   const missing=f.relay?L("The last block went down at 11:16. The gate slips show what arrived. Can anyone verify that the whole tonne was loaded before cancellation?","最后一块冰在11:16上车。闸口磅单只能说明送到了多少。谁能证明停演之前已经装足了一吨？","最後嗰磚冰11:16上車。閘口張磅單淨係話到畀我哋知送咗幾多。邊個可以證明停騷之前已經裝夠一噸？"):L("The driver wrote 11:16. Nobody has confirmed that loading time.","司机写的是11:16，装车时间还没有旁证。","司機填咗11:16，仲未有旁證。");
+   return missing+(f.bank?L(" Claude releases the undisputed amount. The rest of the price of the ice stays on hold.","方总先批了没有争议的款项。冰钱的余款暂缓支付。","方生先批咗冇爭議嗰部分。冰錢條尾數要等吓。"):L(" The producer is still holding back the price of the ice.","制作人还扣着这批冰的钱。","製作人仲扣住筆冰錢。"))
  }
- const shop=b[2]>=2&&!f.relay&&!(f.melt&&f.tracePour);
- if(shop)return L("The mechanic and her apprentice have retraced the journey with their cart. Claude clears the ice bill. Rook texts you. “Just in time for the crane payment.”","师徒俩用手推车重走了一遍送货路线。方总批了冰款。阿珞发来一条消息。“刚好赶上交吊车的分期款。”","兩師徒用架手推車照原路行多次。方生批咗張冰單。阿珞傳短訊嚟。「啱啱趕得切供吊機。」");
- if(!f.relay&&f.melt&&f.tracePour)return L("The builder’s figures and the driver’s times tally. Claude clears the ice bill, including the second trip.","施工队的用量和司机的工时对得上。方总批了冰款，第二趟运费也算在内。","師傅用冰條數同司機張工時表對得上。方生批咗張冰單，第二轉車錢都計埋。");
- return L("Claude signs off on the ice bill. Rook texts you. “Just in time for the crane payment.”","方总签字批了冰款。阿珞发来一条消息。“刚好赶上交吊车的分期款。”","方生簽名批咗張冰單。阿珞傳短訊嚟。「啱啱趕得切供吊機。」")
+ const check=f.docket?L(" The signed receipt matches both weights.","签收单和两次过磅的差额吻合。","簽收單同兩次過磅差嗰個數對得上。"):f.brine?L(" Wing signed for all four rows.","荣叔签字确认了四排冰的出冰时间。","榮叔簽名確認晒四排冰嘅出冰時間。"):L(" The mechanic checked both cartloads against the order.","维修师傅对照订单核实了两趟手推车运的数量。","維修師傅對過張單，核實咗兩轉手推車送嘅數量。");
+ const source=f.relay?L("The factory replay confirms 11:16. The gate slips show a tonne arrived.","冰厂回放证实了11:16的装车时间。闸口磅单也对得上一吨。","冰廠重播證實11:16裝完車，閘口張磅單對得上一噸。"):f.melt&&f.tracePour?L("The builder’s file includes the plant’s stamped exit pass. The loaded lorry left at 11:18, two minutes after the driver says he finished.","施工队的单据里有冰厂盖章的出门证。满载的货车11:18离厂，距离司机报的装完车时间只有两分钟。","工程公司份文件有張冰廠蓋印嘅出閘紙。架車載住冰11:18出廠，啱啱係司機話裝完車嘅兩分鐘之後。"):L("After retracing the cart’s two trips, the mechanic asks the plant for its gate log. There’s the loaded lorry, leaving at 11:18. It was on the road well before the cancellation.","维修师傅重走了两趟手推车路线，又向冰厂要了门卫记录。载着冰的车11:18就出厂了，早于停演通知。","維修師傅跟手推車條路行咗兩轉，再問冰廠攞閘口紀錄。架車載住冰11:18就出咗廠，早過停騷通知。");
+ return source+check+L(" Claude clears Rook’s invoice for payment by the producer. She texts you. “Just in time for the crane payment.”","方总核准了阿珞的账单，交给制作人付款。她发来短信。“刚好赶上交吊车的分期款。”","方生批咗阿珞張單，交畀製作人找數。佢傳短訊嚟。「啱啱趕得切供吊機。」");
 }
 function scene(){
  let {c,p,mode,flags:f,build:b,pick}=S,chapter=story[c],[label,prose,meta={}]=getPage(),n=scenePicture(c,p,f);
  let content='',heading=openingNum(c,p),where=chapter.place,time=chapter.time,foot=L("Chapter ","第","第")+pad(c+1)+L('   /   15','章   /   15','章   /   15'),chapterProgress=(c*9+p+1)/135*100;
  const act=body=>acts(body);
- if(c===14)time=['15:45','15:46','15:48','15:50','15:52','15:54','15:56','15:58','15:59'][p];
+ if(mode==='fit'||mode==='built')time=investigationTime[9*(c+1)+8];
  if(mode==='challenge')return frame(n,'<div id="puzzle"></div>',where,time,heading,chapterProgress,label,'puzzling');
  if(mode==='read'){
    const choice=meta.choices;
@@ -292,7 +309,7 @@ function scene(){
    label=L("Help the crew","给工人搭把手","幫工友一把");
    content=title(label)+L("<p>Claude sends a picture of the three booths before work began. His team has time for one job. Tell him which service the crew need most. Check your evidence if you’re unsure.</p>","<p>方总发来一张开工前拍的照片，三个摊位都在里面。他的人只够做一件事。工人最需要什么服务？拿不准的话，先看看证据。</p>","<p>方生傳咗張開工前影嘅相過嚟，三個攤位都影齊。佢班人淨係夠時間做一樣嘢。工友最需要邊樣服務？未諗掂就睇吓手上啲證據先。</p>")+act(stations.map(([name,about,...steps],i)=>btn('build:'+i,pic(roomImg(i,b[i]+1))+'<span>'+(b[i]?L("Improve ","扩充","擴充"):L("Open ","开设","開設"))+name.toLowerCase()+'<small>'+(b[i]?steps[b[i]]:about)+'</small></span>','btn tile')).join('')+link('evidence',L("Check your evidence","查看证据","睇證據")));
  }else if(mode==='built'){
-   n=roomImg(pick,b[pick]);if(b[pick]===3&&pick>0)time=L("This evening","今晚","今晚");where=L("The ferry bays","码头的三个摊位","碼頭三個攤位");heading=L("Pier office · ","码头办公室 · ","碼頭辦事處 · ")+['',L("Open","已开设","已開設"),L("Expanded","已扩充","已擴充"),L("Independent","独立运营","獨立運作")][b[pick]];label=stations[pick][0];
+   n=roomImg(pick,b[pick]);where=L("The ferry bays","码头的三个摊位","碼頭三個攤位");heading=L("Pier office · ","码头办公室 · ","碼頭辦事處 · ")+['',L("Open","已开设","已開設"),L("Expanded","已扩充","已擴充"),L("Independent","独立运营","獨立運作")][b[pick]];label=stations[pick][0];
    content=title(label)+copy(stations[pick][1+b[pick]])+act(go(L("Next · ","下一站 · ","下一站 · ")+story[c+1].place)+link('pier',L("Visit the pier office","去码头办公室看看","去碼頭辦事處睇吓")))
  }else if(mode==='rule'){
    n=143;time='15:59';where=L("Hung Hom","红磡","紅磡");heading=L("The last minute","最后一分钟","最後一分鐘");label=L("Who speaks for the crew?","谁替工人说话？","邊個幫工友出聲？");
@@ -303,7 +320,7 @@ function scene(){
    content=title(label)+copy(finalScene(S,e[1+S.ep]))+(S.ep===3?L("<aside class=\"details decision-note\"><b>What your choice changed</b>","<aside class=\"details decision-note\"><b>你的选择改变了什么</b>","<aside class=\"details decision-note\"><b>你嘅選擇改變咗啲乜</b>")+paragraphs(endingWhy(S))+'</aside>':'')+act(go(S.ep===3?L("Curtain call","谢幕","謝幕"):L("Continue","继续","繼續"),'ep'))
  }else if(mode==='closed'){
    n=(27*9+S.end);heading=L("Curtain call","谢幕","謝幕");time=L("Later","后来","之後");where=L("Hong Kong","香港","香港");label=endings[S.end][0];
-   content=title(label)+copy(L("You chose to ","你选择","你揀咗")+[L("publish your findings","公开调查结果","公開調查結果"),L("negotiate in private","私下协商","私下和解"),L("ask for another broadcast","申请再直播一次","申請再直播一次")][Math.floor(S.end/3)]+L(". ","。","。")+[L("All 63 have their full pay. The committee reopened twelve years of shows.","63人都拿到了全额报酬。委员会重查过去十二年的演出。","63個人全部收足錢。委員會翻查過去十二年嘅演出。"),L("Everyone has their full Sunday pay. No earlier shows were reopened.","所有人都拿到了星期日的全额报酬。以前的演出没有重查。","個個都收足星期日嗰份工錢。之前啲騷就冇翻查。"),L("Each worker now has to file a claim alone.","每个工人都得自己提出索赔。","每個工友都要自己提出索償。"),L("All 63 were paid by closing time. They share a single credit.","下班前，63人都领到了钱。字幕上只有一个集体署名。","收工前，63個人都收到錢。字幕淨係出咗個集體名。"),L("After six weeks all 63 received their wages. The credits never changed.","六个星期后，63人都拿到了工资。字幕一直没改。","六個星期後，63個人都出咗糧。字幕一路冇改。"),L("The staff made a loan. Sunday’s wages are still in dispute.","职员借了笔钱给工人。星期日的工钱仍有争议。","班職員借咗筆錢畀工友。星期日嗰份糧仲未傾掂。"),L("All 63 were paid for both performances.","两场的报酬，63人都领齐了。","兩場嘅工錢，63個人都收足。"),L("The tram show paid a new fee. Sunday’s debt is still open.","电车上的那场演出另付了酬劳。星期日的欠款仍未结清。","電車嗰場騷另外畀咗錢。星期日嗰筆數仲未清。"),L("Only the archive was paid for the repeat. Sunday’s claim remains open.","重播费只付给了档案馆。星期日的索赔仍未结案。","重播費淨係畀咗檔案館。星期日嘅索償仲未結案。")][S.end])+'<div class="storytext"><p class="small">'+gallery.length+L(" of nine endings seen. Your casebook keeps each ending you uncover.</p></div>"," / 9 个结局已解锁。调查手册里可以重温每个看过的结局。</p></div>"," / 9 個結局睇過。調查手冊入面可以重溫睇過嘅結局。</p></div>")+act(
+   content=title(label)+copy(L("You chose to ","你选择","你揀咗")+[L("publish your findings","公开调查结果","公開調查結果"),L("negotiate in private","私下协商","私下和解"),L("ask for another broadcast","申请再直播一次","申請再直播一次")][Math.floor(S.end/3)]+L(". ","。","。")+[L("All 63 have their full pay. The committee reopened twelve years of shows.","63人都拿到了全额报酬。委员会重查过去十二年的演出。","63個人全部收足錢。委員會翻查過去十二年嘅演出。"),L("Everyone has their full Sunday pay. No earlier shows were reopened.","所有人都拿到了星期日的全额报酬。以前的演出没有重查。","個個都收足星期日嗰份工錢。之前啲騷就冇翻查。"),L("The 61 still owed money must file individual claims.","还有61人没领齐工钱，得分别提出索赔。","仲有61個人未收足工錢，要逐個提出索償。"),L("All 63 were paid by closing time. They share a single credit.","下班前，63人都领到了钱。字幕上只有一个集体署名。","收工前，63個人都收到錢。字幕淨係出咗個集體名。"),L("After six weeks all 63 received their wages. The credits never changed.","六个星期后，63人都拿到了工资。字幕一直没改。","六個星期後，63個人都出咗糧。字幕一路冇改。"),L("The staff made a loan. Sunday’s wages are still in dispute.","职员借了笔钱给工人。星期日的工钱仍有争议。","班職員借咗筆錢畀工友。星期日嗰份糧仲未傾掂。"),L("All 63 were paid for both performances.","两场的报酬，63人都领齐了。","兩場嘅工錢，63個人都收足。"),L("The tram show paid a new fee. Sunday’s debt is still open.","电车上的那场演出另付了酬劳。星期日的欠款仍未结清。","電車嗰場騷另外畀咗錢。星期日嗰筆數仲未清。"),L("Only the archive was paid for the repeat. Sunday’s claim remains open.","重播费只付给了档案馆。星期日的索赔仍未结案。","重播費淨係畀咗檔案館。星期日嘅索償仲未結案。")][S.end])+'<div class="storytext"><p class="small">'+gallery.length+L(" of nine endings seen. Your casebook keeps each ending you uncover.</p></div>"," / 9 个结局已解锁。调查手册里可以重温每个看过的结局。</p></div>"," / 9 個結局睇過。調查手冊入面可以重溫睇過嘅結局。</p></div>")+act(
     go(L("What shaped this ending?","为什么是这个结局？","點解會係呢個結局？"),'outcome')+btn('retry',L("Reconsider the ruling","重新考虑裁决","再諗吓點裁決"))+btn('chapters',L("Replay from a chapter","选择章节重玩","揀一章重玩"))+link('archives',L("Visit the reading room","去阅览室","去閱覽室"))+link('home',L("Return to title","回到首页","返首頁")))
  }
  return frame(n,mark(heading)+content,where,time,foot,chapterProgress,label,mode==='read'&&c===0&&p===0?'opening':'')
@@ -373,15 +390,15 @@ function receipt(){
  const r=record(S.flags,S.build);
  return [
  [L("Wages","工资","薪金"),S.mode==='closed'?payrollFinding(S):r.paper?L("Your records show how to check each person’s outstanding pay.","有了这些记录，可以逐一核对每人还差多少工资。","有呢啲紀錄，就可以逐個對返仲爭幾多糧。"):L("A clerk still needs to verify the payroll.","还得找文员核实工资表。","仲要搵文員對糧單。")],
- [L("Recording","录音","錄音"),r.sound?L("Independent evidence backs the timing and source of the applause.","有独立证据能确认掌声从哪里传来、何时响起。","有獨立證據證實啲掌聲喺邊度傳嚟、幾時響起。"):L("The committee needs another way to confirm where the sound came from.","委员会还得找别的办法确认声音的来源。","委員會仲要諗其他辦法確認把聲由邊度嚟。")],
- [L("Who was there","谁在场","邊個喺度"),r.consent?L("An independent record links the crew list to Room 204.","另一份独立记录证明名单上的工人去过204号化妆间。","有另一份獨立紀錄證明名單上嘅工友去過204號化妝間。"):L("You have the order but no second check of the names in Room 204.","你有订单，但还没找到另一份记录核对204号化妆间的人员名单。","你有張單，但未搵到另一份紀錄核對204號化妝間嘅名單。")],
+ [L("Recording","录音","錄音"),r.sound?L("Independent evidence backs the timing and source of the applause.","有独立证据能确认掌声从哪里传来、何时响起。","有獨立證據證實啲掌聲喺邊度傳嚟、幾時響起。"):soundGap(S.flags,S.build)],
+ [L("Who was there","谁在场","邊個喺度"),r.consent?L("An independent record links the crew list to Room 204.","另一份独立记录证明名单上的工人去过204号化妆间。","有另一份獨立紀錄證明名單上嘅工友去過204號化妝間。"):r.witness?L("The representative can identify the three workers in the frames. A private settlement still requires a written record.","工人代表可以从画面中认出三人。私下和解仍须书面出勤记录。","工友代表認得畫面入面嗰三個人。私下和解仲要書面出勤紀錄。"):L("The offer shows who accepted. Attendance in Room 204 still needs checking.","聘用单上有接活的名单。还须核对谁到了204室。","聘用單寫低咗邊個接咗份工。仲要對返邊個去咗204室。")],
  [L("Ice delivery","送冰记录","送冰紀錄"),S.mode==='closed'?iceAccount(S.flags,S.build):r.delivery?L("You can trace the ice from the plant to the stadium.","从冰厂到红馆，冰的去向都查清楚了。","由冰廠到紅館，成程點送都查清楚喇。"):L("Part of the delivery still needs an independent check.","运送途中有一段还需要另找证据核实。","運送途中仲有一段要搵多份證據核實。")],
  [L("The original records","原始记录","原始紀錄"),r.chain?L("You saved the loading replay, the call and five frames of video.","你保存了装车回放、通话录音和五帧画面。","你留低咗上貨翻播、通話錄音同五格畫面。"):L("A wider review requires all three originals. You missed ","扩大调查需要三份原始记录。还缺","擴大調查要有齊三份原始紀錄。仲欠")+gapList([
   !S.flags.relay&&L("the loading replay (Ch. 2)","装车回放（第2章）","裝車段片（第2章）"),
   !S.flags.cable&&L("the recorded call (Ch. 9)","通话录音（第9章）","通話錄音（第9章）"),
   !S.flags.feed&&L("the five camera frames (Ch. 14)","五帧画面（第14章）","五格畫面（第14章）")
  ].filter(Boolean))+L(".","。","。")],
- [L("Earlier shows","以前的演出","以前啲演出"),S.mode==='closed'?(S.end===0?L("The committee reopened twelve years of files.","委员会重查了过去十二年的档案。","委員會翻查咗過去十二年嘅檔案。"):!S.flags.selfReport?L("Your report covered Sunday alone.","你的报告只涉及星期日的演出。","你份報告淨係講星期日嗰場。"):S.end>=3?L("You requested a review, but your final proposal left earlier cases closed.","你申请过复查，但最后选的方案没有重启旧案。","你申請過翻查，但最後揀嗰個方案冇重開舊案。"):L("The public ruling didn’t reopen the old files.","公开裁决没有重启旧案。","公開裁決冇重開舊案。")):!S.flags.selfReport?L("You asked for a ruling on Sunday alone.","你只要求委员会就星期日的演出作出裁决。","你淨係要求委員會裁決星期日嗰場。"):!r.review?L("Your review request needs your signature on the forecast, extra hearing time or a third wage clerk.","要申请复查，得由你签署预测，或争取更多发言时间，或在码头增派第三名核薪文员。","要申請翻查，你要親自簽份預測、爭取多啲發言時間，或者派第三個核薪文員去碼頭。做到一樣就得。"):decide(0,S.flags,S.build)===0?L("Only a public ruling can open the twelve-year review. You have the records and signatures it needs.","只有公开裁决能启动十二年的复查。你已经拿到了所需的记录和签名。","要翻查十二年嘅檔案，一定要公開裁決。需要嘅紀錄同簽名你都攞齊喇。"):L("You have time to ask, but the review still needs a complete file and a joint report.","时间够你提出申请，但复查还需要完整的档案和联名报告。","夠時間提出申請，不過要翻查，仲要有齊檔案同一份聯名報告。")],
+ [L("Earlier shows","以前的演出","以前啲演出"),S.mode==='closed'?(S.end===0?L("The committee reopened twelve years of files.","委员会重查了过去十二年的档案。","委員會翻查咗過去十二年嘅檔案。"):!S.flags.selfReport?L("Your report covered Sunday alone.","你的报告只涉及星期日的演出。","你份報告淨係講星期日嗰場。"):S.end>=3?L("You requested a review, but your final proposal left earlier cases closed.","你申请过复查，但最后选的方案没有重启旧案。","你申請過翻查，但最後揀嗰個方案冇重開舊案。"):L("The public ruling didn’t reopen the old files.","公开裁决没有重启旧案。","公開裁決冇重開舊案。")):!S.flags.selfReport?L("You asked for a ruling on Sunday alone.","你只要求委员会就星期日的演出作出裁决。","你淨係要求委員會裁決星期日嗰場。"):!r.review?L("Your review request needs your signature on the proposal, extra hearing time or a third wage clerk.","要申请复查，得由你签署提案，或争取更多发言时间，或在码头增派第三名核薪文员。","要申請翻查，你要親自簽份建議書、爭取多啲發言時間，或者派第三個核薪文員去碼頭。做到一樣就得。"):decide(0,S.flags,S.build)===0?L("Only a public ruling can open the twelve-year review. You have the records and signatures it needs.","只有公开裁决能启动十二年的复查。你已经拿到了所需的记录和签名。","要翻查十二年嘅檔案，一定要公開裁決。需要嘅紀錄同簽名你都攞齊喇。"):L("You have time to ask, but the review still needs a complete file and a joint report.","时间够你提出申请，但复查还需要完整的档案和联名报告。","夠時間提出申請，不過要翻查，仲要有齊檔案同一份聯名報告。")],
  [L("A witness for a new show","新演出的证人","新一場演出嘅證人"),r.witness?L("You have a witness and the video to back their account.","你找到了证人，也有录像印证证词。","你搵到證人，亦有段片做佐證。"):L("You’re missing a witness or the full recording needed to support a live broadcast.","想再直播，还缺证人或完整的录像。","想再做直播，仲欠證人或者完整嘅錄影。")]
  ].map(([t,d])=>'<div class="details"><b>'+t+'</b><p>'+d+'</p></div>').join('')
 }

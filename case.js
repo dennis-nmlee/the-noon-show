@@ -7,7 +7,7 @@ function resultGoal(c,f){
   L("The lorry left Gate C a tonne lighter. Where did the ice go?","货车出C闸口时轻了一吨。冰送到哪儿去了？","架貨車出C閘口嗰陣輕咗一噸。啲冰送咗去邊？"):
   L("The order gives the plan for the ice. Claude needs another record of the delivery.","订单只写了冰的原定用途。方总还要另一份送货记录。","張訂單淨係寫咗批冰原本用嚟做乜。方生仲要多份送貨紀錄。");
  case 1:return f.relay?
-  L("The factory logged the load at 11:16, before the flood. Why did one delivery cost two trips?","冰厂记录显示，11:16就装了车，那时水管还没爆。送一次货，怎么收了两趟钱？","冰廠有紀錄，11:16就裝咗車，嗰陣仲未爆喉。送一次貨，點解收兩轉錢？"):
+  L("The last block was loaded at 11:16. Why did one delivery cost two trips?","最后一块冰11:16装上车。一车冰怎么收两趟钱？","最後嗰磚冰11:16上車。一車冰點解收兩轉錢？"):
   L("The driver wrote down 11:16. Do the factory records agree?","司机写的是11:16。冰厂的记录对得上吗？","司機寫低11:16。冰廠嗰邊嘅紀錄對唔對得上？");
  case 2:return f.brine?
   L("Wing signed the figures. All twenty blocks could have been ready by eleven. Ask him about the Coliseum.","荣叔签字确认，二十块冰十一点就能备齐。问问他红馆的事。","榮叔簽咗名，確認二十磚冰十一點就可以齊。問吓佢紅館嘅事。"):
@@ -69,7 +69,7 @@ function caseSummary(s){
  const done=n=>n-1<c||(n-1===c&&p===8&&(!getPage(s)[2]?.choices||mode==='after'));
  const notes=[];
  let goal=L("Start with what you saw at the Coliseum yesterday. Then look for someone who stayed after the cancellation.","先回想昨天在红馆亲眼看见的事，再找个演出取消后还留在场内的人。","先諗返尋日喺紅館親眼見到啲乜，再搵個演出取消之後仲留喺場內嘅人。");
- if(at(1,1))notes.push([L("Two Hong Kongs","两个香港","兩個香港"),L("Both Adas had a show booked for noon on Sunday. When a pipe burst at our Coliseum, you and our Ada watched the other Ada on TV. One broadcast pays both producers.","两个香港的阿达都定在星期天中午开唱。我们这边红馆爆了水管，你和这边的阿达一起在电视上看另一位阿达演出。按合同，播出一场，两边的制作人都能收钱。","兩邊嘅阿達都係星期日中午開騷。我哋呢邊紅館爆咗水喉，你同呢邊個阿達一齊睇電視，睇嗰邊個阿達唱歌。合約寫明，播到一場，兩邊嘅製作人都有錢收。")]);
+ if(at(1,1))notes.push([L("Two Hong Kongs","两个香港","兩個香港"),L("Both Adas had a show booked for noon on Sunday. After a pipe burst at our Coliseum, you and our Ada watched the other Ada on TV. One broadcast pays both producers.","两个香港的阿达都定在星期天中午开唱。我们这边红馆爆了水管之后，你和这边的阿达一起在电视上看另一位阿达演出。按合同，播出一场，两边的制作人都能收钱。","兩邊嘅阿達都係星期日中午開騷。我哋呢邊紅館爆咗水喉之後，你同呢邊個阿達一齊睇電視，睇嗰邊個阿達唱歌。合約寫明，播到一場，兩邊嘅製作人都有錢收。")]);
  if(at(1,2))goal=L("Find someone who saw the crew after the flood. The water ruined their time sheets.","工时表泡坏了。找一个水管爆裂后见过工人们的人。","工時表浸壞晒。搵個浸水之後見過班工友嘅人。");
  if(at(1,3))goal=L("Yan So ran the stage yesterday. She’s also your ex-wife. Tell your boss, then check her account against the paperwork.","苏欣是昨天的舞台监督，也是你的前妻。告诉上司你们的关系，再用单据核实她的话。","蘇欣係尋日嘅舞台監督，亦係你前妻。話畀上司知你哋嘅關係，再對吓啲單據，睇吓佢講嘅嘢啱唔啱。");
  if(at(1,4)||c===0&&p===3&&mode==='after')goal=L("Take Yan’s ice bill and the list of 63 names to Claude upstairs.","带上阿欣的冰单和63人名单，去楼上找方总。","拎埋阿欣張冰單同嗰63個人嘅名單，上樓搵方生。");
@@ -93,7 +93,7 @@ function caseSummary(s){
  if(at(3,6))goal=resultGoal(2,f);
  if(at(3,7))goal=L("Identify the person who phoned Wing about the cooler and find out what he was recording.","查出谁为了冷风机打给荣叔，弄清他当时在录什么。","查出邊個為咗部冷風機打畀榮叔，搞清楚佢嗰陣錄緊乜。");
  if(done(3))notes.push([L("The factory","制冰厂","冰廠"),(f.brine?L("Wing signed your calculation. The last five blocks could have frozen by eleven, leaving sixteen minutes to load them.","荣叔签字确认，按你的计算，最后五块冰十一点就能冻好，还剩十六分钟装车。","榮叔對過你條數，簽咗名。最後五磚冰十一點就可以結好，仲有十六分鐘裝車。"):L("Wing wouldn’t certify the time for the last five blocks.","荣叔不肯签字确认最后五块冰的时间。","榮叔唔肯簽名確認最後五磚冰嘅時間。"))+L(" Wing took a call from someone using an ice cooler at our stadium. The fan was getting in the way of a recording.","有人在我们红馆用冷风机加冰降温，给荣叔打过电话。风扇的声音妨碍了录音。","有人喺我哋紅館用緊部加冰嘅冷風機，打過電話畀榮叔。把風扇嘈住佢錄音。")]);
- if(at(4))goal=L("Ask Paz Mercado why he called Wing from the Coliseum.","问帕斯·梅尔卡多，为什么从红馆打电话给荣叔。","問柏斯·麥卡度，點解喺紅館打電話畀榮叔。");
+ if(at(4))goal=L("Try the number on Wing’s scorecard. Why did the sound engineer call an ice maker?","试试荣叔计分纸上的号码。音响师找制冰师傅做什么？","試吓打榮叔張計分紙上面個電話。音響師搵造冰師傅做乜？");
  if(at(4,2))goal=L("Try to win a copy of Paz’s message. Do you recognise anyone in the background?","争取赢下帕斯的留言录音。你能听出背景里是谁在说话吗？","試吓贏返柏斯段留言錄音。你認唔認得背景有邊個講緊嘢？");
  if(at(4,5))goal=L("Find sound engineer Paz Mercado in Kwun Tong. Why did he want seven seconds of quiet?","去观塘找录音师帕斯·梅尔卡多。他为什么需要七秒钟的安静？","去觀塘搵錄音師柏斯·麥卡度。佢點解要靜七秒？");
  if(done(4))notes.push([L("The message","电话留言","電話留言"),(f.tiles?L("You have a copy of Paz’s message and recognise Yan counting down.","你拿到了帕斯的留言副本，认出倒数的人是阿欣。","你攞到柏斯嘅留言副本，認得倒數嗰個係阿欣。"):L("Wing kept his copy. You wrote down what he remembered.","荣叔留下了录音。你记下了他转述的留言。","榮叔自己留返段錄音。佢講返柏斯留咗咩言，你就抄低咗。"))+L(" He told Paz to leave the fan on.","荣叔当时叮嘱帕斯别关风扇。","榮叔嗰陣叫柏斯唔好熄風扇。")]);
@@ -102,7 +102,7 @@ function caseSummary(s){
  if(at(5,6))goal=L("Ask Paz for a copy you can play to Yan.","向帕斯要一份可以放给阿欣听的录音。","問柏斯攞份可以播畀阿欣聽嘅錄音。");
  if(at(5,7))goal=L("Get the broadcast disc to the listening booth in Central before eleven. Yan knows the sounds of the dressing room.","十一点前把转播光盘送到中环的试听间。阿欣最熟悉化妆间的声音。","十一點前將轉播光碟送到中環嘅試聽室。化妝間啲聲，阿欣最熟。");
  if(done(5))notes.push([L("The rattle on TV","转播里的啪嗒声","轉播入面嘅啪嗒聲"),L("The rattle of the local fan seems to be on the broadcast. At 12:20 it disappears for seven seconds. You hear clapping before the front row on TV moves.","转播里似乎能听见这边风扇的啪嗒声。12:20，这声音消失了七秒。画面里第一排的人还没动，掌声就响了。","轉播好似收到呢邊把風扇嘅啪嗒聲。12:20，嗰把聲唔見咗七秒。畫面入面第一行啲人都未郁，掌聲已經響起。")]);
- if(at(6,5))goal=f.route?L("Meet Yan at the listening booth. The disc is on its way.","去试听间见阿欣。光盘已经在路上了。","去試聽室見阿欣。隻碟已經送緊過去。"):L("Describe the two clicks to Yan. She couldn’t hear them on the phone copy.","阿欣在手机录音里听不见那两声咔嗒。见面时把声音描述给她听。","阿欣喺手機段錄音聽唔到嗰兩聲嗒嗒。見到佢就講畀佢聽似咩聲。");
+ if(at(6,5))goal=f.route?L("Meet Yan at the listening booth. The disc is on its way.","去试听间见阿欣。光盘已经在路上了。","去試聽室見阿欣。隻碟已經送緊過去。"):L("Tell Yan about the two clicks the phone clip lost.","手机上的片段少了两声咔嗒。把这件事告诉阿欣。","手機嗰段少咗兩聲「嗒」。同阿欣講返。");
  if(c===5&&p===8&&f.route)goal=L("Meet Yan at the listening booth before lunch.","午饭前，先去试听间和阿欣听录音。","食晏之前，同阿欣去試聽室聽咗段錄音先。");
  if(at(7))goal=L("Ask Yan why she accepted the ice and get permission to use her account at the hearing.","问阿欣为什么收下那批冰，征得她同意在听证会上引用她的证词。","問阿欣點解收嗰批冰，再問佢可唔可以喺聆訊引用佢份口供。");
  if(at(7))notes.push([L("Crossing the harbour","过海","過海"),f.route?L("The disc reached Central at 10:53. You played the start of the song for Yan.","光盘10:53送到中环。你把歌曲开头放给阿欣听了。","隻碟10:53送到中環。你播咗首歌開頭嗰段畀阿欣聽。"):L("The disc stayed with Paz in Kowloon. The two clicks were missing from the clip you sent Yan.","光盘留在九龙，由帕斯保管。你发给阿欣的手机录音里，两声咔嗒都没了。","隻碟留咗喺九龍，柏斯幫手保管。你傳畀阿欣嘅手機錄音，兩聲嗒嗒都冇晒。")]);
@@ -124,7 +124,7 @@ function caseSummary(s){
  if(at(9,7))goal=L("Visit the switch room to trace the sound connection to the room it came from.","去交换机房，查出音频线是从哪间房接出来的。","去交換機房，查條聲音線由邊間房駁出嚟。");
  if(done(9))notes.push([L("The noon test","中午的线路测试","中午試線"),L("The other Kit confirmed a line from our stadium was tested at noon. ","另一个阿杰证实，中午测试过一条从我们红馆接出的线。","另一個阿傑證實，中午試過一條由我哋紅館駁出去嘅線。")+(f.cable?L("You have his recorded reply.","他的答复已完整录下。","佢嘅答覆完整錄低晒。"):L("Your recording has gaps.","录音有几处中断。","段錄音斷咗幾截。"))]);
  if(at(10,3))goal=L("Find where the concert and local sound lines meet. Keep the payroll private.","找出转播和本地两条音频线的交会处。避开保密的工资线路。","搵出轉播同本地兩條聲音線喺邊度交匯。避開保密嘅出糧線。");
- if(at(10,5))goal=L("Find out who was in Room 204 when the line opened.","查查接通线路时谁在204室。","查吓駁通條線嗰陣有邊個喺204房。");
+ if(at(10,5))goal=L("Who was in Room 204 when the first song began?","第一首歌开始时，谁在204室？","第一首歌開始嗰陣，邊個喺204房？");
  if(at(10,6))goal=L("Ask our Ada where she heard the applause first. Her headphones carried sound from both theatres.","我们这边的阿达能用耳机同时听见两边剧场的声音。问她先在哪边听到掌声。","我哋呢邊個阿達戴住耳筒，兩邊劇院啲聲都聽到。問佢先喺邊邊聽到掌聲。");
  if(done(10))notes.push([L("Room 204","204号化妆间","204號化妝間"),L("This was the dressing room where the crew waited. ","工人们当时就在这间化妆间等候。","班工友嗰陣就喺呢間化妝間等。")+(f.trap?L("You verified a connection at noon.","你核实了线路在中午接通过。","你查實咗條線中午駁通過。"):L("You found a link but couldn’t verify its time.","你查到线路接通过，但没能核实时间。","你查到條線駁通過，但係核實唔到時間。"))+L(" A connection by itself can’t tell you what went on air.","光凭线路接通过，还不能确定播出了什么。","淨係知條線駁通過，仲未知道播咗啲乜出街。")]);
  if(at(11,3)){goal=L("Find out how that clap reached the other Hong Kong.","查清那一声拍手是怎么传到另一个香港的。","查清楚嗰一下拍手聲點樣傳去另一個香港。");notes.push([L("Ada’s account","阿达的证词","阿達嘅口供"),L("Our Ada heard a man clap in her right ear, from Room 204. A fraction of a second later she heard the same clap in her left ear, on TV.","我们这边的阿达先从右耳听见204号化妆间里有人拍了一下手。紧接着，左耳的电视转播里传来了同一声拍手。","呢邊個阿達右耳先聽到204號化妝間有人拍咗一下手。跟住左耳就喺電視直播聽到同一下拍手聲。")])}
@@ -145,7 +145,7 @@ function caseSummary(s){
  if(at(13,6)){
   notes.push([L("The kettle","水壶","水煲"),f.splice?
    L("The kettle Yan mentioned clicked twice in Room 204. Both clicks came through on TV a moment later. The delay matched what Ada heard when a man clapped.","阿欣说的水壶响了两声，先在204号化妆间，接着在电视里。中间的间隔和阿达听到拍手声时一样。","阿欣講嗰個水煲喺204房響咗兩聲，隔一陣電視又聽到。阿達聽到人拍手嗰陣，都係差咁少少。"):
-   L("The two clicks were on the room tape and on TV. Paz couldn’t tell which came first.","房间录音和电视里都有两声咔嗒。帕斯分不出哪边在先。","房入面段錄音同電視都有兩聲嗒嗒。柏斯分唔出邊邊先響。")]);
+   (s.build[1]>=2&&at(15)?L("The pier technician aligned the clicks. They reached Room 204’s recorder first and the TV sound a moment later.","码头技术员重新对齐了两声咔嗒。204室先录到，电视转播稍晚。","碼頭技術員對返兩聲「嗒」。204室先錄到，電視遲少少。"):L("The two clicks were on the room tape and on TV. Paz couldn’t tell which came first.","房间录音和电视里都有两声咔嗒。帕斯分不出哪边在先。","房入面段錄音同電視都有兩聲嗒嗒。柏斯分唔出邊邊先響。"))]);
   notes.push([L("A new job","一份新活","一份新工"),L("Both audience mics failed in the other Hong Kong. To keep the show on air, our producer hired all 63 workers as a live audience at 12:17. The offer says HK$480 each, Shift 7041.","另一边观众席的两支话筒都坏了。为了让直播继续，12:17，我们这边的制作人雇了63个工人当现场观众。聘用单上写着每人480港元，班次7041。","嗰邊觀眾席兩支咪都壞咗。為咗繼續直播，12:17我哋呢邊嘅製作人請晒63個工友做現場觀眾。聘用單寫住每人480港元，更次7041。")]);
   goal=L("Find out how the producer used the crew’s applause.","查明制作人是怎么用工人们的掌声的。","查清楚製作人點用班工友嘅掌聲。");
  }
@@ -153,8 +153,8 @@ function caseSummary(s){
  if(at(13,8))goal=L("Preserve the evidence of the paid job without exposing a private conversation.","保留受雇工作的证据，同时保护那段私人谈话。","留低受聘開工嘅證據，同時保住嗰段私人對話唔外洩。");
  if(done(13))goal=f.clipSeal?L("Take the edited copy to the hearing. The crew hold the original.","带剪辑过的副本去听证会。原带由工人保管。","拎剪好嘅副本去聆訊。原帶由班工友保管。"):L("Keep your key. You and the representative can check the roll call together. The private minute stays off limits to anyone else.","保管好你的钥匙。你和工人代表可以一起核对点名录音。其他人无权听那一分钟的私人谈话。","收好你條鎖匙。你可以同工友代表一齊核對點名錄音。其他人唔可以聽嗰一分鐘私人對話。");
  if(done(13))notes.push([L("The private tape","私人录音","私人錄音"),f.clipSeal?L("You filed a copy starting at 12:17. The producer can check the paid work. The roll call and the private minute stay with the crew.","你提交了从12:17开始的副本，制作人可以核对计薪时段。点名和那一分钟的私人录音留在工人手里。","你交咗份由12:17開始嘅副本，製作人可以核對計糧嗰段。點名同嗰一分鐘私人錄音就留喺班工友手上。"):L("You and the crew’s representative each hold a key. Together you can check the roll call. The producer has no copy.","你和工人代表各持一把钥匙。两人到齐才能核对点名录音。制作人没有副本。","你同工友代表一人一條鎖匙。兩個人一齊先對到點名嗰段錄音。製作人冇副本。")]);
- if(at(14))goal=L("Check the director’s isolated camera feed. What could the other Ada see while the crew were clapping?","查看导播专线录像。工人们拍手时，另一边的阿达能看见什么？","睇導播專線錄影。班工友拍手嗰陣，嗰邊個阿達睇到啲乜？");
- if(at(14,6)){notes.push([L("A question of consent","谁同意了拍摄？","邊個同意拍片？"),L("Yan sent a video of the crew to the other Ada and the director. The crew had agreed to share sound only. ","阿欣把拍到工人们的画面传给了另一边的阿达和导播。工人只同意传声音。","阿欣將影到班工友嘅畫面傳咗畀嗰邊個阿達同導播。班工友淨係應承傳聲。")+(f.feed?L("You saved the video evidence.","你保存了录像证据。","你保留咗錄影證據。"):L("You have Yan’s account but the video evidence has gaps.","你有阿欣的证词，录像证据却缺了几帧。","你有阿欣份口供，不過段錄影證據缺咗幾格。"))]);goal=L("Decide how to report the camera while protecting the people who were filmed.","决定怎么报告摄像机的事，才能保护被拍到的人。","諗清楚點匯報拍攝件事，先可以保障畀人影到嗰班人。")}
+ if(at(14))goal=L("Watch the director’s recording. What was on the other Ada’s monitor when the crew clapped?","查看导播的录像。工人们鼓掌时，另一边的阿达在监视器上看到了什么？","睇返導播段錄影。工友拍手嗰陣，另一邊嘅阿達喺個芒見到咩？");
+ if(at(14,6)){notes.push([L("A question of consent","谁同意了拍摄？","邊個同意拍片？"),L("Yan sent a video of the crew to the other Ada and the director. The crew had agreed to share sound only. ","阿欣把拍到工人们的画面传给了另一边的阿达和导播。工人只同意传声音。","阿欣將影到班工友嘅畫面傳咗畀嗰邊個阿達同導播。班工友淨係應承傳聲。")+(f.feed?L("You saved all five frames of Ada’s monitor.","你保存了拍到阿达监视器的五帧画面。","影到阿達個螢幕嘅五格畫面，你留低晒。"):L("Yan has told you what she did. You couldn’t save all five frames to check her account.","阿欣讲了事情的经过。你没能留齐五帧画面来核实她的话。","阿欣講咗件事嘅經過。你留唔齊五格畫面去核實佢嘅講法。"))]);goal=L("Decide how to report the camera while protecting the people who were filmed.","决定怎么报告摄像机的事，才能保护被拍到的人。","諗清楚點匯報拍攝件事，先可以保障畀人影到嗰班人。")}
  if(c===13&&p===7&&mode==='after')goal=L("Take the report to the hearing. Why do the payslips say zero?","带报告去听证会。工资单上的金额为什么是零？","拎份報告去聆訊。點解糧單銀碼係零？");
  if(done(14))goal=L("Explain the unpaid job to Claude. Check the pay records and decide how to pursue the debt.","向方总说明那份没发工资的活。核对工资记录，决定怎么追讨。","同方生講清楚嗰份做咗冇糧出嘅工。對清楚出糧紀錄，決定點追數。");
  if(at(15,4)){notes.push([L("The payroll error","工资系统出了错","出糧系統出錯"),L("Your cancellation checklist said “Release all crew.” Understudy reused Shift 7041 when the producer hired them back at the same address. Payroll saw the cancellation and struck out both jobs.","你在停演核对表上写着“全体工作人员下班”。制作人在原址重新雇人，“替角”沿用了7041这个班次编号。工资系统一看7041已经取消，两份活都划掉了。","你張停演核對表寫住「全體工作人員收工」。製作人喺原地請返同一班人，「替角」沿用7041呢個更次編號。出糧系統見7041取消咗，兩份工都劃走晒。")]);goal=L("Check the pay records with Claude.","和方总核对工资记录。","同方生核對出糧紀錄。")}
@@ -177,6 +177,13 @@ function reviewReason(s){
  const {review}=rulingGaps(0,s);
  if(review.length)return L("To reopen older cases the committee needed ","要重查旧案，理赔委员会还需要","要翻查舊案，理賠委員會仲要")+gapList(review)+L(".","。","。");
  return L("The committee dealt with Sunday alone.","理赔委员会只处理了星期天的演出。","理賠委員會淨係處理咗星期日嗰場。");
+}
+function soundGap(f,b){
+ const timing=!(f.splice||b[1]>=2);
+ const source=!(f.trap||f.route||b[1]||f.tiles);
+ if(timing&&source)return L("The committee needs to check the clocks and confirm where the applause came from.","委员会还须核对时钟，查证掌声的来源。","委員會仲要對鐘，同埋查清楚啲掌聲喺邊度傳嚟。");
+ if(timing)return L("The committee still needs to check when each recorder picked up the clicks.","委员会还须核对各台机器录下咔嗒声的时间。","委員會仲要對返各部機幾點錄到兩聲「嗒」。");
+ return L("The committee needs a second source to identify the room where the applause began.","委员会还须另找旁证，确认掌声从哪间房传来。","委員會仲要搵多份證據，確認啲掌聲喺邊間房傳嚟。");
 }
 function liveReason(s){
  const f=s.flags,r=record(f,s.build),[desk,ear]=s.build;
@@ -217,15 +224,15 @@ function roomEffect(s){
 }
 function endingWhy(s){
  const r=record(s.flags,s.build),f=s.flags,[desk]=s.build;
- const missing=[[r.paper,L("checked pay records","核对过的工资记录","核對過嘅出糧紀錄")],[r.sound,L("verified sound","核实过的录音","核實過嘅錄音")],[r.consent||r.witness,L("a witness to the job","能证明工人受雇的证人","證實班工友受聘嘅證人")]].filter(([ok])=>!ok).map(([_,name])=>name);
+ const missing=[[r.paper,L("checked pay records","核对过的工资记录","核對過嘅出糧紀錄")],[r.sound,L("verified sound","核实过的录音","核實過嘅錄音")],[r.consent||r.witness,L("independent confirmation of attendance in Room 204","204室出勤情况的旁证","204室出勤嘅旁證")]].filter(([ok])=>!ok).map(([_,name])=>name);
  let account='';
  switch(s.end){
- case 0:account=L("You kept the loading record, the call and five frames, verified the pay and delivery, and signed with Yan. ","你保留了装车记录、通话录音和五帧画面，核实了工资和送货情况，也和阿欣一起签了报告。","你留低咗裝車紀錄、通話錄音同五格畫面，核實咗糧數同送貨情況，亦同阿欣一齊簽咗份報告。")+(f.market?L("Nisha’s extra twelve minutes gave the committee time for your request.","妮莎多争取的十二分钟，让理赔委员会有时间处理你的申请。","妮莎爭取到多十二分鐘，理賠委員會先有時間處理你份申請。"):f.signRisk?L("Signing the forecast let you file the request even with a short hearing.","有你亲自签署的预测书，听证会时间再短也能递交申请。","你自己簽咗份預測，聆訊時間短都交到申請。"):L("The wage desk filed the request for you.","工资核对处替你递交了申请。","核薪處幫你交咗申請。"))+'';break;
+ case 0:account=L("You kept the loading record, the call and five frames, verified the pay and delivery, and signed with Yan. ","你保留了装车记录、通话录音和五帧画面，核实了工资和送货情况，也和阿欣一起签了报告。","你留低咗裝車紀錄、通話錄音同五格畫面，核實咗糧數同送貨情況，亦同阿欣一齊簽咗份報告。")+(f.market?L("Nisha’s extra twelve minutes gave the committee time for your request.","妮莎多争取的十二分钟，让理赔委员会有时间处理你的申请。","妮莎爭取到多十二分鐘，理賠委員會先有時間處理你份申請。"):f.signRisk?L("Signing the proposal let you file the request even with a short hearing.","有你亲自签署的提案，听证会时间再短也能递交申请。","你自己簽咗份建議書，聆訊時間短都交到申請。"):L("The wage desk filed the request for you.","工资核对处替你递交了申请。","核薪處幫你交咗申請。"))+'';break;
  case 1:account=L("The committee accepted the recording and pay records for Sunday.","委员会采纳了星期天的录音和工资记录。","委員會接納咗星期日嘅錄音同出糧紀錄。");break;
  case 2:account=L("The group claim lacked ","集体索赔缺少","集體索償欠咗")+gapList(missing)+L(". Each worker still owed money must claim it separately.","。还没拿足工资的工人得各自去追讨。","。仲未收齊糧嘅工友要逐個自己去追。");break;
  case 3:account=L("The producer could check the paid minutes without hearing the private conversation. The crew had a way to collect privately and the clerk had the figures. By closing time everyone was square.","制作人能单独核对计酬时段的录音，听不到私人谈话。工人们能保密领薪，职员手上也有核对过的数目。下班前，账全结清了。","製作人可以淨係核對計糧時段嘅錄音，聽唔到私人對話。班工友可以保密出糧，職員手上又有齊條數。收工前，條數找清晒。");break;
  case 4:case 5:{
-  let why=!r.paper?L("The payroll needed a second check.","当时工资记录还需要复核。","嗰陣出糧紀錄仲要再對。"):!r.consent?L("There was no independent check of the names on the order.","没人独立核对过聘用单上的姓名。","冇人獨立對過聘用單上面啲名。"):!f.clipSeal?L("Both keys were needed to hear the tape. The producer wanted a copy of just the paid minutes and you couldn’t give him one.","听原带要凑齐两把钥匙。制作人想单独拿一份计酬时段的录音，你没法给他。","要齊兩條鎖匙先聽到餅帶。製作人想要份淨係錄咗計糧時段嘅副本，你畀唔到佢。"):!(f.crewTrust||desk>=2)?L("You chose to pay each worker separately. There weren’t enough clerks to check 63 payslips before four.","你选择逐人发薪。人手不足，四点前来不及核完63张工资单。","你揀咗逐個出糧。人手唔夠，趕唔切四點前對晒63張糧單。"):L("The hearing ran out of time.","听证会时间用完了。","聆訊夠鐘喇。");
+  let why=!r.paper?L("The payroll needed a second check.","当时工资记录还需要复核。","嗰陣出糧紀錄仲要再對。"):!r.consent?L("The producer required a written check of attendance against the order.","制作人要求提供与聘用单相符的书面出勤证明。","製作人要有同聘用單對得上嘅書面出勤證明。"):!f.clipSeal?L("Both keys were needed to hear the tape. The producer wanted a copy of just the paid minutes and you couldn’t give him one.","听原带要凑齐两把钥匙。制作人想单独拿一份计酬时段的录音，你没法给他。","要齊兩條鎖匙先聽到餅帶。製作人想要份淨係錄咗計糧時段嘅副本，你畀唔到佢。"):!(f.crewTrust||desk>=2)?L("You chose to pay each worker separately. There weren’t enough clerks to check 63 payslips before four.","你选择逐人发薪。人手不足，四点前来不及核完63张工资单。","你揀咗逐個出糧。人手唔夠，趕唔切四點前對晒63張糧單。"):L("The hearing ran out of time.","听证会时间用完了。","聆訊夠鐘喇。");
   account=why+(s.end===4?L(" The dinner broke the deadlock. The full balance took six weeks.","一顿晚饭打破了僵局。六个星期后，余款全部结清。","一餐飯打破咗僵局。過咗六個禮拜，尾數先找清。"):L(" Negotiations failed. The staff loan covered two weeks of groceries. The producer still owed the crew for Sunday.","协商破裂。职员们借出的钱够工人们买两个星期的菜。星期天的工钱，制作人仍然欠着。","傾唔掂。班同事借出嚟筆錢夠買兩個禮拜餸。星期日份糧，製作人仲未找。"));break
  }
  case 6:account=liveReason(s)+L(" The crew made the producer pay Sunday’s balance before they would perform again. They earned a separate fee for the new show.","工人们要求制作人先结清星期天的欠薪，才肯再上台。新演出另计酬劳。","班工友要製作人找清星期日條尾數，先肯再上台。新嗰場騷另外計錢。");break;
@@ -248,9 +255,9 @@ function rulingGaps(i,s){
  const booking=!r.consent&&L("a check of the Room 204 names against the booking (Chapter 7, 10 or 13)","核对204室名单和聘用单（第7、10或13章）","核對204房名單同聘用單（第7、10或13章）");
  const joint=!f.coSign&&L("a joint camera report (Chapter 14)","联名摄像报告（第14章）","聯名拍攝報告（第14章）");
  const call=L("the recording of the call to the other Kit (Chapter 9)","与另一个阿杰的通话录音（第9章）","同另一個阿傑嘅通話錄音（第9章）");
- const video=!f.feed&&L("all five frames from the director’s isolated camera feed (Chapter 14)","导播专线录像的完整五帧画面（第14章）","導播專線錄影齊五格畫面（第14章）");
+ const video=!f.feed&&L("five frames showing the other Ada’s monitor (Chapter 14)","拍到另一边阿达监视器的五帧画面（第14章）","影到另一邊阿達個螢幕嘅五格畫面（第14章）");
  if(i===0){
-  const sunday=[pay,timing,source,booking&&!r.witness&&L("a verified booking or a witness to the job","核实过的聘用单或能证明受雇的证人","查實咗嘅聘用單或者證明受聘嘅證人")].filter(Boolean);
+  const sunday=[pay,timing,source,booking&&!r.witness&&L("independent confirmation of who worked in Room 204","谁在204室工作的独立证明","證明邊個喺204室做過嘢嘅旁證")].filter(Boolean);
   const review=[
    !f.selfReport&&L("a request to reopen earlier shows (Chapter 15)","复查旧案的申请（第15章）","翻查舊案嘅申請（第15章）"),
    joint,
@@ -260,7 +267,7 @@ function rulingGaps(i,s){
    !f.cable&&call,video,
    !r.delivery&&!f.docket&&!f.brine&&!s.build[2]&&L("a delivery check against the receipt or the factory figures (Chapter 1 or 3)","依据收据或冰厂数据核实送货情况（第1或3章）","用收據或者冰廠啲數核實送貨情況（第1或3章）"),
    booking,
-   !f.market&&!f.signRisk&&desk<3&&L("extra hearing time, your signed forecast or a third clerk","额外发言时间、你签名的预测书或第三名职员","額外發言時間、你簽名嘅預測書或者第三個職員")
+   !f.market&&!f.signRisk&&desk<3&&L("extra hearing time, your signed proposal or a third clerk","额外发言时间、你签名的提案或第三名职员","額外發言時間、你簽名嘅建議書或者第三個職員")
   ].filter(Boolean);
   return {sunday,review};
  }
@@ -308,6 +315,14 @@ function recap(){
 function finalScene(s,text){
  if(s.end===0)return text;
  const f=s.flags;
+ if(s.end===7&&s.ep===1){
+   const reply=f.engineerCredit?L("Paz sends a photograph of the disc label. There’s his name, in your handwriting.","帕斯发去一张光盘标签的照片。上面是你亲手写下的名字。","柏斯傳咗張碟面標籤嘅相過去。上面個名係你親手寫嘅。"):L("You close your office door and call them back. “Yes. That studio number belongs to Paz Mercado.”","你关上办公室的门，给对方回电话。“对，那个录音棚编号是帕斯·梅尔卡多的。”","你閂埋辦公室道門，覆電話畀佢哋。「係，嗰個錄音室編號係柏斯·麥卡度嘅。」");
+   return text.replace('|','|'+reply+'|');
+ }
+ if(s.end===6&&s.ep===2){
+   const speaker=f.roomOrder||f.ownFault?L("Yan","阿欣","阿欣"):L("The other Kit","另一个阿杰","另一個阿傑");
+   return text.replace(L("The witness","证人","證人"),speaker);
+ }
  if(s.ep!==3)return text;
  if(s.end===4||s.end===6){
    const bridge=f.ownFault?L("Yan waits outside for you after work.","下班后，阿欣在外面等你。","收工之後，阿欣喺出面等你。"): L("After work you wait for Yan outside the theatre. She spots you and slows down so you can catch up.","下班后，你在剧场外等阿欣。她看见你，放慢脚步，让你赶上来。","收工之後，你喺劇院出面等阿欣。佢見到你，放慢腳步，等你追上嚟。");

@@ -207,7 +207,7 @@ let plates; Locale.bind(()=>{plates=[
  L("Wing reads the figures with a pencil in his hand.","荣叔手拿铅笔，读着上面的数字。","榮叔手執鉛筆，睇緊啲數字。"),
  L("A recording appears on Kit’s phone beside Wing’s recorder on the green felt.","绿毡上，阿杰的手机显示一段录音，旁边是荣叔的录音机。","綠氈上面，阿傑部手機顯示一段錄音，隔籬係榮叔部錄音機。"),
  L("The intercom shows two reels on Paz’s studio desk.","对讲机的屏幕上，帕斯的录音室桌上摆着两个卷盘。","對講機個螢幕影到柏斯錄音室枱面兩個卷盤。"),
- L("A sealed tin rides above the harbour in a glass-bottomed cable car.","玻璃底缆车载着封好的铁盒越过海港。","一個封好嘅鐵盒搭住玻璃底纜車過海。"),
+ L("A glass-bottomed cable car carries the sealed tin over the water towards the freight ferry.","玻璃底缆车载着封好的铁盒，从水面上方驶向货运渡轮。","玻璃底纜車載住個封好嘅鐵盒，喺水面上面行緊去貨運渡輪嗰邊。"),
  L("Yan signs her statement beside two glasses of lemon tea on the terrace.","露台上，阿欣在陈述书上签名，旁边有两杯柠檬茶。","露台上面，阿欣喺份口供紙簽名，隔籬有兩杯檸茶。"),
  L("Amber price bars reflect in Nisha’s gold-rimmed glasses.","妮莎的金框眼镜上映出琥珀色的行情柱。","妮莎副金框眼鏡映住琥珀色嘅報價柱。"),
  L("Coloured gondolas descend between green hills and a blue harbour.","彩色缆车在青山与碧海之间向下滑行。","一架架彩色纜車喺青山同藍色海港之間滑落去。"),

@@ -134,7 +134,7 @@
 
     const timeSheets={
       relay:[L("When was the ice loaded?","冰是几点装车的？","啲冰幾點上車？"),L("Follow the lights on Rook’s replay to verify when the factory loaded the lorry.","跟着阿珞放的录像，按亮灯的顺序操作，查出冰厂几点装的车。","睇阿珞段翻播，跟住啲燈撳，查清楚冰廠幾點上貨。"),[2,0,4,1,3],
-        'The factory recorder confirms the lorry took on the ice at 11:16 on Sunday. The pipe burst 24 minutes later.',
+        'The last block went down the lorry chute at 11:16 on Sunday. The pipe burst 24 minutes later.',
         'The replay ended before you caught all five lights. The driver’s paperwork says 11:16 on Sunday. You still need a second source for that time.'],
       cable:[L("Keep the call connected","别让电话断线","唔好畀通電話斷線"),L("Switch channels as each cable car passes. You need a clear recording of the other Kit’s account.","每有一辆缆车经过就切换频道。你得把另一个阿杰的话录清楚。","每逢有架纜車經過就轉台。你要錄清楚另一個阿傑講嘅嘢。"),[1,4,2,0,3],
         'The other Kit’s voice comes through clearly. You can put a complete recording of his reply in the case file.',
@@ -265,9 +265,9 @@
         [L("Notice","通知","通知"),L("Sunday · 11:45","星期日 · 11:45","星期日 · 11:45"),L("A cooling pipe burst at 11:40. The concert here in Hung Hom is off. Cancel all outstanding stage orders.","11:40，冷却水管爆裂。红磡这场演唱会取消。取消所有尚未交货的舞台订单。","11:40冷卻水喉爆裂。紅磡呢場演唱會取消。所有未交貨嘅舞台訂單一律取消。")],
         [L("Receipt","收货单","收貨單"),L("Sunday · 12:00 · Gate C","星期日 · 12:00 · C闸口","星期日 · 12:00 · C閘口"),L("Ice lorry on arrival 6,420 kg. On departure 5,420 kg. Signed Y.S. The space for “How was the ice used?” is blank.","送冰车进场重6,420公斤，离场重5,420公斤。签名栏写着“Y.S.”。“冰的实际用途”一栏空白。","送冰車入場重6,420公斤，離場重5,420公斤。簽名嗰欄寫住「Y.S.」。「啲冰用咗喺邊」嗰欄冇填。")]
       ];
-      const questions=[L("Did you sign for the ice?","这批冰是你签收的？","批冰係你簽收㗎？"),L("Has the producer paid for the ice?","制作人付过冰钱了吗？","製作人畀咗冰錢未？"),L("Why order it in blocks?","为什么要订整块的冰？","點解要訂成磚嘅冰？")];
+      const questions=[L("Why take the ice after the show was cancelled?","演出取消了，为什么还要收冰？","場騷取消咗，點解仲收冰？"),L("Has the producer paid for the ice?","制作人付过冰钱了吗？","製作人畀咗冰錢未？"),L("Why order it in blocks?","为什么要订整块的冰？","點解要訂成磚嘅冰？")];
       const replies=[
-        L("Yes. Those are my initials. We’d lost the air conditioning by then. I wanted that ice inside.","对，Y.S. 是我英文名 Yan So 的首字母。那会儿空调已经坏了，我想赶紧把冰搬进去。","係呀，我英文名 Yan So，平時簽開「Y.S.」。嗰陣冇晒冷氣，我想快啲搬批冰入去。"),
+        L("We’d lost the air conditioning. I had a roomful of people upstairs. See the Y.S. there? I signed the moment he arrived.","空调坏了，楼上还有一屋子人。看到那两个字母了吗？Y.S. 是我英文名 Yan So 的首字母。车一到我就签了。","嗰陣冇晒冷氣，樓上仲有成屋人。見唔見到「Y.S.」？我英文名 Yan So，架車一到我就簽收喇。"),
         L("I only signed for the delivery. You’ll have to ask the producer about payment.","我只管签收。付没付钱你得问制作人。","我淨係簽收咋。畀咗錢未，你要問製作人。"),
         L("Ada likes an ice staircase round her piano. We need big blocks to last until the second half.","阿达喜欢在钢琴四周搭一圈冰台阶。冰块够大，才能撑到下半场。","阿達鍾意喺鋼琴四邊砌冰梯。要成磚冰先捱到下半場。")
       ];
@@ -443,8 +443,8 @@
       if (k==='submit') {
         const r=itinerary();
         if (r.tight) return finish(false,'There isn’t time to check the seal at one of the piers. The clerk can’t accept the disc. You and Yan will have to make do with a phone copy. Some quiet sounds are lost.');
-        if (r.late) return finish(false,'The disc would reach Central at 11:01. The clerk seals the file at eleven sharp. Paz sends a phone copy that loses some of the quieter sounds.');
-        if (r.cost>18) return finish(false,'That route costs HK$'+r.cost+'. The office only allows HK$18. Paz sends a phone copy that loses some of the quieter sounds.');
+        if (r.late) return finish(false,'The tin would arrive at 11:01. The file closes at eleven. You’ll have to use the phone clip without the two clicks.');
+        if (r.cost>18) return finish(false,'That route costs HK$'+r.cost+'. The office only allows HK$18. You’ll have to use the phone clip without the two clicks.');
         return finish(true,'The fare is HK$17. With two minutes for each transfer, the sealed recording is due at 10:53. You can play Yan the full recording before the hearing.');
       }
       s.steps[Math.floor(i/3)]=i%3;
@@ -477,8 +477,9 @@
     function playDeal(k,i) {
       if (k==='submit') {
         const ok=s.said[2]===2 && (s.said[0]===1 || s.said[1]===0);
-        return finish(ok,ok?'Yan adds one condition. She must approve any part of her statement or the recording you share. Once you put the crew’s right to claim pay privately in writing, she signs.':
-          (s.said[2]!==2?'Yan won’t link a worker’s pay to a public credit.':'Yan wants a say in who can use her words or the crew’s voices.')+' She’ll tell you what she saw, but you leave without a signed statement.');
+        const amendment=s.said[1]!==0?"Yan crosses out your plan for the tape. “Even on a private line, they choose what goes out.” ":s.said[0]!==1?"Yan amends the first line. “I can only speak for myself. Show me the words you want to use.” ":'';
+        return finish(ok,ok?amendment+'Yan reads the agreement. She can approve each quote from her statement. The crew decide what can leave the room on tape. You write in one last line about claiming wages privately. She signs.':
+          ["Yan won’t let the applications wait while people decide about credits.", "Yan points to the crew list. Even initials could identify someone who asked for privacy.", "Yan needs you to clear quotes with her and ask the crew before sharing their voices."][s.said[2]]+' She’ll tell you what she saw, but you leave without a signed statement.');
       }
       s.said.push(i);
       commit();
@@ -621,7 +622,7 @@
 
     const packet=[
       [L("A · Two workers","A · 两人","A · 兩人"), L("Our producer paid each worker HK$480 for the live applause.","这边的制作人已为现场掌声付给每人480港元。","呢邊嘅製作人已經畀咗每人480蚊，係現場拍手嘅工錢。"), 0],
-      [L("B · Three workers","B · 三人","B · 三人"), L("Their doubles were paid in the other city. These three received nothing.","那边的三位分身收到了钱。这边的三人分文未收。","嗰邊嘅三個分身收咗錢。呢邊三個一毫子都未收。"),1440],
+      [L("B · Three workers","B · 三人","B · 三人"), L("Three payments abroad carry the same names. No payment here. Check the signatures before closing the file.","另一边有三笔同名付款。这边没有付款记录，结案前须核对签名。","另一邊有三筆同名嘅付款。呢邊冇收過，埋檔前要對簽名。"),1440],
       [L("C · One worker","C · 一人","C · 一人"), L("She received HK$180 in advance for applause and HK$300 for running the cooler.","她预支了180港元掌声报酬，操作冷风机另收了300港元。","佢預支咗180蚊拍手費，另外開冷風機收咗300蚊。"),300]
     ];
     const amounts=[[0,480,960],[0,960,1440],[180,300,480]];
@@ -668,6 +669,16 @@
 
 // Translate historical and current findings at display time. Some sentences include variable prices, addresses and junctions.
 const findingText=[
+ ["Yan crosses out your plan for the tape. “Even on a private line, they choose what goes out.” ", "阿欣划掉了你建议的录音处理办法。“就算走专线，能传哪一段也得由他们说了算。”", "阿欣劃走你寫嗰個錄音安排。「就算用專線，傳邊段都要佢哋話事。」"],
+ ["Yan amends the first line. “I can only speak for myself. Show me the words you want to use.” ", "阿欣改了第一行。“我只能代表自己。你要引用哪几句，先给我看。”", "阿欣改咗第一行。「我淨係代表自己。你想用邊幾句，畀我睇咗先。」"],
+
+ ["Yan won’t let the applications wait while people decide about credits.", "阿欣不愿让工人为了考虑署名耽误领钱。", "阿欣唔想工友為咗諗留唔留名，拖住出唔到糧。"],
+ ["Yan points to the crew list. Even initials could identify someone who asked for privacy.", "阿欣指着工人名单。只写首字母，也可能认出不愿公开姓名的人。", "阿欣指住張工友名單。就算淨係寫英文縮寫，都可能估到人哋係邊個。"],
+ ["Yan needs you to clear quotes with her and ask the crew before sharing their voices.", "阿欣要你先和她核对引文。用到工人们的声音，还得问他们自己。", "阿欣要你引用之前同佢對清楚。要用工友把聲，仲要問過佢哋。"],
+ ["The last block went down the lorry chute at 11:16 on Sunday. The pipe burst 24 minutes later.", "星期日11:16，最后一块冰滑进了装车的滑道。24分钟后，水管爆裂。", "星期日11:16，最後嗰磚冰跣咗落裝車條槽。過咗24分鐘先爆喉。"],
+ ["The tin would arrive at 11:01. The file closes at eleven. You’ll have to use the phone clip without the two clicks.", "铁盒11:01才到，案卷十一点就封存。只能用手机上的片段，里面少了两声咔嗒。", "個鐵盒11:01先到，十一點就封卷。唯有用手機嗰段，少咗兩聲「嗒」。"],
+ [". The office only allows HK$18. You’ll have to use the phone clip without the two clicks.", "。公司只批了HK$18。只能用手机上的片段，里面少了两声咔嗒。", "。公司淨係批咗HK$18。唯有用手機嗰段，少咗兩聲「嗒」。"],
+ ["Yan reads the agreement. She can approve each quote from her statement. The crew decide what can leave the room on tape. You write in one last line about claiming wages privately. She signs.", "阿欣看了一遍协议。引用她的证词，须由她逐句过目。录音哪些部分能带出去，由工人决定。你添上最后一条，工人可以私下讨薪。她签了字。", "阿欣睇咗一次份協議。引用佢份口供，每一句都要佢過目。錄音邊段帶得走，由班工友話事。你加多一條，寫明可以私底下追討工錢。佢簽咗名。"],
  ["The five little lamps go out. You hear a voice just like yours through the speaker. “Second House Mutual, Kit Lau speaking.” You’ve just rung your office in the other Hong Kong.","五盏小灯全灭了。一个和你一模一样的声音说：“双城互保，我是刘杰。”你打到了另一个香港的办公室。","五盞燈仔熄晒。一把同你一模一樣嘅聲話：「雙城互保，我係劉傑。」你打咗去另一個香港嗰間辦事處。"],
  ["B at 09:00, D at 09:30, A at 10:15 and C at 11:00. All twenty blocks could have been ready 16 minutes before the loading time on the driver’s card. Wing signs your calculation.","B排09:00，D排09:30，A排10:15，C排11:00。20块冰最早能在司机记录的装车时间前16分钟全部冻好。荣叔在你的计算表上签了字。","B排09:00，D排09:30，A排10:15，C排11:00。照計，20磚冰可以早過司機寫低嘅上貨時間16分鐘全部結好。榮叔喺你張計算表上簽咗名。"],
  ["At noon the dressing room clock read 11:57, the other concert 12:04 and the broadcast 11:59. You can now compare what each microphone picked up during the first song at 12:20.","正午那一刻，化妆间显示11:57，那边的演唱会显示12:04，电视转播显示11:59。现在可以对比12:20第一首歌响起时，各支麦克风录到了什么。","正午嗰刻，化妝間顯示11:57，嗰邊場演唱會12:04，電視轉播11:59。依家可以對吓12:20唱第一首歌嗰陣，每支咪錄到啲乜。"],
