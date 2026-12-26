@@ -3,7 +3,7 @@ const app=document.querySelector('#app'), panel=document.querySelector('#panel')
 const $=sel=>document.querySelector(sel), key='noon.hk.v1'+(ReadTest.active?'.study':''), pad=n=>String(n).padStart(2,'0');
 const kinds=['read','after','challenge','result','fit','built','rule','ending','closed'];
 let offline=false, recovered=false, cleanup=null, isHome=true, focusBefore, currentArt=8, ambience, fx, bed='', panelHistory=[];
-let opts={sound:true,city:true,effects:true,relaxed:false,still:matchMedia('(prefers-reduced-motion: reduce)').matches,large:false};
+let opts={sound:true,voices:true,city:true,effects:true,relaxed:false,still:matchMedia('(prefers-reduced-motion: reduce)').matches,large:false};
 let gallery=[],S=null;
 const savedIn=()=>ReadTest.isolated?sessionStorage:localStorage;
 function read(k){
@@ -138,8 +138,9 @@ const moments={9:'audience',10:'house',14:'house',36:'tiles',40:'tiles',108:'tun
 const streets=['port','works','works','', 'cable','port','','works','cable','cable','','works','works','','port'];
 function cue(clip='click'){
  if(!opts.sound||!opts.effects||document.hidden||Score.previewing())return;
- if(!fx)fx=new Audio();
- fx.loop=false;fx.src='audio/'+clip+'.mp3';fx.volume=clip==='bell'?.65:.4;fx.play().catch(()=>{})
+ if(!fx)fx=Score.output('fx');
+ fx.loop=false;fx.src='audio/'+clip+'.mp3';Score.level(fx,clip==='bell'?1.65:clip==='high'?1.32:1.05);
+ fx.play().then(()=>{if(!fx.paused&&fx.src.endsWith('/'+clip+'.mp3'))Score.accent(clip)}).catch(()=>{})
 }
 function atmosphere(){
  Score.sync();
@@ -149,10 +150,10 @@ function atmosphere(){
  const tag=clip?S.c+'-'+clip:'';
  if(!tag||tag!==bed){ambience?.pause();bed=''}
  if(!tag||heard.has(tag))return;
- if(!ambience)ambience=new Audio();
+ if(!ambience)ambience=Score.output('city');
  const a=ambience;
  bed=tag;heard.add(tag);
- a.loop=false;a.volume=clip==='house'?.6:clip==='port'?.22:.38;
+ a.loop=false;Score.level(a,({house:1.12,audience:.92,tiles:.9,tunnel:.78,port:.34})[clip]||.45);
  a.src='audio/'+clip+'.mp3';
  a.play().catch(()=>{if(bed===tag){bed='';heard.delete(tag)}})
 }
@@ -335,6 +336,7 @@ function render(){
  const warning=offline?L("Saving is unavailable in this browser. Keep this tab open.","这个浏览器无法保存进度。请保持当前页面打开。","呢個瀏覽器儲存唔到進度。請唔好閂呢個分頁。"):recovered?(S?L("Your last working save was restored.","已恢复上一次可用的存档。","已經還原上一次用到嘅存檔。"):L("The previous save was unreadable. Start a new investigation.","无法读取之前的存档。请重新调查。","之前嘅存檔讀唔到。請重新調查。")):'';
  app.innerHTML=(warning?'<div class="flag" role="status">'+warning+'</div>':'')+(isHome?home():scene());
  if(!isHome)paintScene(currentArt);
+ Dialogue.enter();
  if(!isHome&&S.mode==='challenge'){
    const id=games[S.c];
    const dispose=mountPuzzle($('#puzzle'),id,{state:S.task,relaxed:opts.relaxed,changePace:()=>toggle('relaxed'),sound:()=>cue('click'),save:t=>{S.task=t;save()},done:(pass,msg)=>{
@@ -352,6 +354,7 @@ function render(){
  }
 }
 function show(title,body,light=false){
+ Dialogue.stop();
  if(!panel.open)document.dispatchEvent(new Event('puzzlepause'));
  if(!panel.open)focusBefore=document.activeElement;
  panel.className=light?'lightbox':'';
@@ -377,7 +380,8 @@ const head=(x)=>'<h2>'+esc(x)+'</h2>';
 function menu(){
  let inClock=!isHome&&S.mode==='challenge'&&S.task?.active;
  show(L("The Noon Show","午场","午場"),head(L("Settings","设置","設定"))+Locale.picker()+ReadTest.menu()+
- option('sound',L("Sound","声音","聲音"),L("Master switch for music, city and effects","控制音乐、环境声和音效","控制音樂、環境聲同音效"))+
+ option('sound',L("Sound","声音","聲音"),L("All audio, including voices","控制所有声音，包括配音","控制所有聲音，包括配音"))+
+ option('voices',L("Voice acting","角色配音","角色配音"),L("Short English lines with subtitles. Tap a line to play it again.","英语短句配中文字幕，轻点字幕可重听。","英文對白配中文字幕，撳字幕可以再聽。"))+
  option('city',L("City sounds","环境声","環境聲"),L("Harbour, traffic and room sounds","海港、车流和室内环境声","海港、車聲同室內環境聲"))+
  option('effects',L("Sound effects","操作音效","操作音效"),L("Switches, bells and button clicks","开关、铃声和按键声","開關、鐘聲同撳掣聲"))+Score.controls()+
  (inClock?L("<p class=\"details\">Your taps are saved. You can change the timer for the next signal.</p>","<p class=\"details\">已记下你点中的次数。下一轮信号开始前可以更改计时设置。</p>","<p class=\"details\">撳中咗幾多次已經記低咗。下一輪開始前可以改計時設定。</p>"):option('relaxed',L("Untimed signals","信号挑战不限时","訊號挑戰不限時"),L("Keep the five targets and remove the three-second deadline","仍要点中五次，取消三秒时限","一樣要撳中五次，取消三秒時限")))+
@@ -430,6 +434,7 @@ function toggle(k){
  if(k==='city'||k==='effects')atmosphere();
  if(k==='still'&&!isHome&&S.mode==='read')render();
  if(k==="relaxed"&&!isHome&&S.mode==="challenge"&&!S.task?.active)render();
+ if(k==='sound'||k==='voices')Dialogue.settings();
  if(k==='sound')updateSoundIcons();
  if(panel.open){let top=panel.scrollTop;menu();panel.scrollTop=top;panel.querySelector('[data-a="toggle:'+k+'"]')?.focus({preventScroll:true})}
  else if(isHome&&k!=='sound')render();
@@ -438,6 +443,7 @@ function toggle(k){
 function action(a){
  if(ReadTest.action(a))return;
  let [cmd,s='']=a.split(':'),[i,j]=s.split('-').map(Number);
+ if(cmd==='say')return Dialogue.replay();
  if(cmd==='lang'){
    if(i===Locale.current)return;
    const open=panel.open,top=panel.scrollTop;
@@ -539,7 +545,7 @@ document.addEventListener('keydown',e=>{
   const btn=app.querySelector('[data-a="next"],[data-a="ep"]');if(btn){e.preventDefault();btn.click()}
  }
 });
-Score.init();
+Score.init();Dialogue.init();
 document.addEventListener('visibilitychange',atmosphere);
 panel.addEventListener('close',()=>{if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true})});
 render()

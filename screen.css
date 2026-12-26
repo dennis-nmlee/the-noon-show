@@ -299,3 +299,16 @@ canvas.sceneArt{display:block;max-width:100%}
 .storytext p{max-width:59ch;overflow-wrap:break-word}
 :root[lang=en] .storytext{line-height:1.59}
 @media(max-width:420px){:root[lang=en] .page .storytext{line-height:1.56}}
+
+/* Short lines stay legible beyond the end of the performance. */
+.voice-line:not([hidden]){display:flex;align-items:center;gap:11px;width:100%;text-align:left;border-block:1px solid #102b3028;margin:0 0 15px;padding:9px 0;font-size:.96rem;line-height:1.43;color:#223e40;text-wrap:pretty}
+.voice-line b{font-size:.86rem;color:var(--warm);margin-right:.3em}
+.voice-line svg{flex:none;color:var(--warm)}
+.voice-line:not([disabled]):hover{background:#102b3007}
+.voice-line:disabled{cursor:default}
+.voice-line:disabled svg{opacity:.38}
+.voice-line path+path,.voice-line:is([data-state=speaking],[data-state=loading]) path:first-child{display:none}
+.voice-line:is([data-state=speaking],[data-state=loading]) path+path{display:block}
+.voice-line[data-state=loading] svg{opacity:.45}
+.voice-line small{color:var(--warm);text-decoration:underline}
+.large .voice-line:not([hidden]){font-size:1.16rem}

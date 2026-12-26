@@ -19,6 +19,37 @@ const Score=(()=>{
  const format=secs=>Math.floor(secs/60)+':'+String(Math.floor(secs%60)).padStart(2,'0');
  let settings={enabled:true,level:65},ctx=null,channel=null,slots=[],state='',order=[],idx=0,view=false,preview='',held=false,unseen=false;
  let completed=false;
+ let musicBus=null,accentTimer=0;
+ const dips={voice:1,effect:1};
+ function ramp(param,to,seconds){
+  const now=ctx.currentTime,from=param.value;
+  param.cancelScheduledValues(now);param.setValueAtTime(from,now);
+  param.linearRampToValueAtTime(to,now+seconds)
+ }
+ // Fade the shared score bus once. Both sides of a crossfade respect the same dialogue.
+ function dip(reason,to){
+  const old=Math.min(dips.voice,dips.effect);
+  dips[reason]=to;
+  const target=Math.min(dips.voice,dips.effect);
+  if(musicBus&&target!==old)ramp(musicBus.gain,target,target<old?(reason==='effect'?.024:.085):reason==='effect'?.29:.54)
+ }
+ function accent(clip){
+  if(!musicBus)return;
+  clearTimeout(accentTimer);
+  dip('effect',clip==='bell'?.36:clip==='high'?.52:.76);
+  accentTimer=setTimeout(()=>dip('effect',1),clip==='bell'?1450:clip==='high'?430:135)
+ }
+ function output(bus){
+  wake();
+  const a=new Audio();a.playsInline=true;
+  if(ctx)try{
+   const g=ctx.createGain();g.noonBus=bus;g.connect(ctx.destination);
+   ctx.createMediaElementSource(a).connect(g);a.trim=g
+  }catch{}
+  return a
+ }
+ function level(a,v){if(a.trim)a.trim.gain.value=v;else a.volume=Math.min(1,v)}
+ function context(){wake();return ctx}
  let failed='',bookmark=null,playingAs='',current=null,token=0;
  const muted=()=>!opts.sound||!settings.enabled||settings.level===0;
  const store=()=>put(key+'.score',settings);
@@ -43,7 +74,7 @@ const Score=(()=>{
   window.addEventListener('pageshow',()=>{if(unseen){unseen=false;atmosphere()}});
   // A resumed iPhone tab can require a fresh user gesture before the media graph wakes up.
   const unlock=()=>{
-   if(ctx&&ctx.state!=='running'&&!document.hidden&&!muted())ctx.resume().catch(()=>{});
+   if(ctx&&ctx.state!=='running'&&!document.hidden&&opts.sound)ctx.resume().catch(()=>{});
    if(current?.audio.paused&&!held&&!document.hidden&&!muted()&&!unseen&&(!isHome||preview))sync()
   };
   document.addEventListener('pointerup',unlock,true);
@@ -76,7 +107,10 @@ const Score=(()=>{
    // Local file URLs are opaque origins in some browsers. Leave those on direct playback.
    const Context=window.AudioContext||window.webkitAudioContext;
    if(Context&&/^https?:$/.test(location.protocol)){
-    try{ctx=new Context()}catch{}
+    try{
+     ctx=new Context();
+     musicBus=ctx.createGain();musicBus.noonBus='music';musicBus.connect(ctx.destination)
+    }catch{ctx=null;musicBus=null}
    }
    channel=true
   }
@@ -87,7 +121,7 @@ const Score=(()=>{
   let gain=null;
   if(ctx){
    try{
-    const g=ctx.createGain();g.gain.value=0;g.connect(ctx.destination);
+    const g=ctx.createGain();g.gain.value=0;g.connect(musicBus);
     ctx.createMediaElementSource(audio).connect(g);gain=g
    }catch{}
   }
@@ -138,9 +172,10 @@ const Score=(()=>{
   }
   wake();
   // Apply the boost after scene ducking. Direct media playback is clamped in gainTo.
-  const volume=1.25*mix()*settings.level/100;
+  const trim=preview?1:({feed:.68,night:.78,yan:.87,wire:.91,mirror:.88})[id]||1;
+  const volume=1.25*mix()*settings.level/100*trim;
   if(current&&current.id===id&&playingAs===as&&!current.audio.ended&&!current.audio.paused){
-   gainTo(current,volume,.42);update();return
+   gainTo(current,volume,volume===0?.115:.42);update();return
   }
   const prev=current,prevMode=playingAs;
   let d=slots.find(s=>s===current&&s.id===id&&playingAs===as);
@@ -156,7 +191,7 @@ const Score=(()=>{
    }
   }
   current=d;playingAs=as;failed='';
-  if(prev&&prev!==d)gainTo(prev,0,preview||prevMode==='album'?.33:1.65,true);
+  if(prev&&prev!==d)gainTo(prev,0,!volume?.12:preview||prevMode==='album'?.33:1.45,true);
   const playId=++token,serial=++d.serial;
   const fail=()=>{
    if(d.serial!==serial||playId!==token||current!==d)return;
@@ -252,5 +287,5 @@ const Score=(()=>{
   view=false;preview='';held=false;
   if(active)atmosphere()
  }
- return {init,sync,controls,change,album,back,play,transport,skip,previewing:()=>!!preview}
+ return {init,sync,context,output,level,accent,dip,controls,change,album,back,play,transport,skip,previewing:()=>!!preview}
 })();
