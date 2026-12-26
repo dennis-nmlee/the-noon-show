@@ -2,7 +2,7 @@
 // A single small reel is decoded at the first gesture. Each tap has its own transport.
 const Foley=(()=>{
  const tracks={"click": [0.23, 0.214], "high": [0.634, 0.39], "bell": [1.214, 2.163], "relay": [3.567, 0.184], "tile": [3.941, 0.222], "low": [4.353, 0.64292], "cough": [5.18592, 2.69], "clap": [8.06592, 5.46], "tv": [13.71592, 6.26], "shirt": [20.16592, 3.38], "album": [23.73592, 4.89], "first": [28.81592, 1.544], "answer": [30.54992, 2.448], "pier": [33.18792, 1.678], "glass": [35.05592, 0.96], "fan": [36.20592, 3.46], "room": [39.85592, 3.46], "show": [43.50592, 3.46], "kettle": [47.15592, 3.799], "sync": [51.14492, 2.726], "slip": [54.06092, 2.996], "tick": [57.24692, 0.323], "dress": [57.75992, 0.66], "hall": [58.60992, 7.0]};
- let ac,bus,story,loaded,pending,next=0,place='',stamp=0,recent=0,timeout;
+ let ac,bus,story,loaded,pending,next=0,place='',stamp=0,lastClick=-Infinity,timeout;
  const running=new Set();
  const enabled=()=>opts.sound&&opts.effects&&!document.hidden&&!Score.previewing();
  function prime(){
@@ -56,8 +56,13 @@ const Foley=(()=>{
    fx.loop=false;fx.src='audio/'+clip+'.mp3';Score.level(fx,1);
    fx.play().catch(()=>{});return
   }
-  const now=performance.now(),quick=now-recent<135;recent=now;
-  const level=id==='bell'?.81:id==='click'&&quick?.5:id==='relay'?.82:1;
+  let level=id==='bell'?.81:id==='relay'?.82:1;
+  // A calculator run has one strong attack, then quieter detents. Keep relay hits distinct.
+  if(id==='click'){
+   const now=performance.now(),gap=now-lastClick;
+   lastClick=now;
+   level=.38+.62*Math.min(1,Math.max(0,(gap-180)/110))
+  }
   sound(id,false,level,['low','high'].includes(id)?.07:0)
  }
  function entry(){
