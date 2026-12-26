@@ -63,6 +63,12 @@ function getData(){
  if(f.declare)mon.find(r=>r[5]===12)[5]=171;
  if(f.personal)mon.find(r=>r[5]===12)[5]=172;
  for(const [k,n] of Object.entries(ends))n.forEach((r,j)=>r[5]=216+Number(k)+j*9);
+ // The method chosen in Lan Kwai Fong determines who handles the tagged envelopes.
+ if(mode===2&&save&&save.end===3){
+   const scene=ends[3][1];
+   scene[3].G=f.crewTrust?a("Distributes the transfer at the pay window","在窗口分发统一转来的工钱","喺窗口派返一次過轉嚟嘅工錢"):a("Gives Rook the claim numbers without names","只把编号抄给阿珞","淨係抄低編號畀阿珞");
+   if(!f.crewTrust)scene[3].M=a("Checking slips and sealing individual envelopes","核对工资单，逐人封装工钱","對糧單，逐份糧入信封");
+ }
  if(home&&ending>=0&&save&&save.end===ending&&mode===2){
  if(ending===2&&!f.coSign)delete ends[2][1][3].K;
  if(ending===6)delete ends[6][2][3][f.roomOrder||f.ownFault?'B':'Y'];
