@@ -20,7 +20,7 @@ const Score=(()=>{
  let settings={enabled:true,level:65},ctx=null,channel=null,slots=[],state='',order=[],idx=0,view=false,preview='',held=false,unseen=false;
  let completed=false;
  let musicBus=null,accentTimer=0;
- const dips={voice:1,effect:1};
+ const dips={voice:1,effect:1,clue:1};
  function ramp(param,to,seconds){
   const now=ctx.currentTime,from=param.value;
   param.cancelScheduledValues(now);param.setValueAtTime(from,now);
@@ -28,9 +28,9 @@ const Score=(()=>{
  }
  // Fade the shared score bus once. Both sides of a crossfade respect the same dialogue.
  function dip(reason,to){
-  const old=Math.min(dips.voice,dips.effect);
+  const old=Math.min(dips.voice,dips.effect,dips.clue);
   dips[reason]=to;
-  const target=Math.min(dips.voice,dips.effect);
+  const target=Math.min(dips.voice,dips.effect,dips.clue);
   if(musicBus&&target!==old)ramp(musicBus.gain,target,target<old?(reason==='effect'?.024:.085):reason==='effect'?.29:.54)
  }
  function accent(clip){
@@ -118,16 +118,25 @@ const Score=(()=>{
  }
  function deck(){
   const audio=new Audio();audio.preload='none';audio.playsInline=true;
-  let gain=null;
+  let gain=null,opening=null;
   if(ctx){
    try{
     const g=ctx.createGain();g.gain.value=0;g.connect(musicBus);
-    ctx.createMediaElementSource(audio).connect(g);gain=g
+    opening=ctx.createGain();opening.connect(g);
+    ctx.createMediaElementSource(audio).connect(opening);gain=g
    }catch{}
   }
-  const d={audio,gain,id:'',raf:0,serial:0,target:0};
+  const d={audio,gain,opening,id:'',raf:0,serial:0,target:0};
   if(!gain)audio.volume=0;
-  audio.addEventListener('timeupdate',()=>{if(d===current)stamp()});
+  audio.addEventListener('timeupdate',()=>{
+   if(d!==current)return;
+   // The opening piano sits far below the orchestra that enters later.
+   if(d.opening&&d.id==='afterglow'&&playingAs==='story'){
+    const desired=1+1.25*Math.min(1,Math.max(0,(21-audio.currentTime)/6));
+    if(Math.abs(d.opening.gain.value-desired)>.002)ramp(d.opening.gain,desired,.24)
+   }
+   stamp()
+  });
   audio.addEventListener('playing',()=>{if(d===current){failed='';update()}});
   audio.addEventListener('ended',()=>{
    if(d!==current||document.hidden||held||unseen||muted())return;
@@ -183,6 +192,8 @@ const Score=(()=>{
   const fresh=d!==prev||d.id!==id||prevMode!==as;
   if(fresh){
    d.serial++;gainTo(d,0,0,true);
+   if(d.opening){d.opening.gain.cancelScheduledValues(ctx.currentTime);
+    d.opening.gain.setValueAtTime(as==='story'&&id==='afterglow'&&!(bookmark?.time>15)?2.25:1,ctx.currentTime)}
    d.id=id;d.audio.src='music/'+id+'.mp3';
    if(as==='story'&&bookmark?.key===state&&bookmark.id===id){
     const point=bookmark.time;
@@ -265,7 +276,7 @@ const Score=(()=>{
   if(!tracks[id]||muted())return;
   if(!preview){
    if(!isHome&&current&&playingAs==='story')bookmark={key:state,id:current.id,time:current.audio.currentTime};
-   ambience?.pause();bed='';fx?.pause()
+   ambience?.pause();bed='';fx?.pause();Foley.cancel(true)
   }
   if(preview===id&&!failed)held=!held;else held=false;
   preview=id;sync()

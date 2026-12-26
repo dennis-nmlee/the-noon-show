@@ -107,12 +107,12 @@ const Dialogue=(()=>{
 "115":[2,3,57.52,2.6,"Either way, I pay my driver.","不管怎样，司机的工资我照发。","點都好，我照出糧畀司機。"],
 "116":[0,3,60.47,2.7,"That leaves twelve for the dressing room.","还剩十二块冰，送去了化妆间。","淨返十二磚冰，送咗去化妝間。"],
 "190":[1,3,63.52,0.85,"Thank you.","谢谢你。","多謝你。"],
-"191":[1,3,64.72,2.32,"Put me down as a witness.","把我列为证人吧。","填我個名做證人啦。"],
-"192":[1,3,67.39,4.28,"Every time I heard the lift, I thought it was you.","电梯一响，我就以为是你来了。","部𨋢一響，我就以為你到喇。"],
-"193":[1,3,72.02,1.87,"Right. Back to work.","好。说回公事。","好。講返公事。"],
-"194":[2,3,74.24,2.88,"At least he can prove he went.","至少他能证明自己跑过这一趟。","起碼佢證明到自己行過呢一轉。"],
-"195":[2,3,77.47,3.5,"Next time, I'll quote you a different rate.","下回可就不是这个价了。","下次就唔係呢個價喇。"],
-"260":[5,3,81.32,3.13,"My recorders can’t agree on the time either.","我那两台录音机的时间也对不上。","我嗰兩部錄音機都對唔啱時間。"],
+"191":[1,3,64.72,2.54,"Put me down as a witness.","把我列为证人吧。","填我個名做證人啦。"],
+"192":[1,3,67.61,4.28,"Every time I heard the lift, I thought it was you.","电梯一响，我就以为是你来了。","部𨋢一響，我就以為你到喇。"],
+"193":[1,3,72.24,1.87,"Right. Back to work.","好。说回公事。","好。講返公事。"],
+"194":[2,3,74.46,2.88,"At least he can prove he went.","至少他能证明自己跑过这一趟。","起碼佢證明到自己行過呢一轉。"],
+"195":[2,3,77.69,3.5,"Next time, I'll quote you a different rate.","下回可就不是这个价了。","下次就唔係呢個價喇。"],
+"260":[5,3,81.54,3.13,"My recorders can’t agree on the time either.","我那两台录音机的时间也对不上。","我嗰兩部錄音機都對唔啱時間。"],
 "117":[0,4,0.25,2.7,"No wonder she listens for a reply.","难怪她要等着听观众回应。","唔怪得佢要等台下啲人應佢。"],
 "119":[5,4,3.3,3.01,"I could open the mics from the booth.","我在音控室就能开话筒。","我喺控制室就開到啲咪。"],
 "120":[5,4,6.66,2.78,"Turn off their only fan? No chance.","关掉他们唯一的风扇？我可做不到。","熄咗佢哋唯一嗰把風扇？我先唔會。"],
@@ -151,24 +151,24 @@ const Dialogue=(()=>{
 "223":[5,5,13.79,3.4,"What if the audience could hop on and off?","要是观众能随时上下车呢？","如果觀眾可以隨時上落車呢？"],
 "225":[3,5,17.54,1.53,"It does now.","现在算上了。","而家計埋喇。"],
 "226":[5,5,19.42,2.66,"Leave a space for each of them.","给他们每人留个空位。","每人留返個位。"],
-"227":[1,5,22.43,2.13,"Have these people been paid?","这些人拿到钱了吗？","佢哋收到錢未？"],
-"228":[2,5,24.91,2.89,"Keep the other tag. That's your proof.","另一块牌子留好，拿它做凭证。","另一塊牌留低做憑據。"],
-"229":[4,5,28.15,1.94,"Let's go round the table.","咱们挨个儿说。","我哋逐個講。"],
-"230":[6,5,30.44,1.84,"Put my name down first.","第一个写我的名字。","第一個寫我個名。"],
-"231":[7,5,32.63,1.97,"Which way to the stalls?","请问楼下观众席怎么走？","唔該，樓下觀眾席點行？"],
-"232":[5,5,34.95,2.63,"You can give them my name now.","现在可以告诉他们我叫什么了。","而家可以話我個名畀佢哋知喇。"],
-"233":[0,5,37.93,2.92,"Third row, seat six. I was twenty.","第三排，六号。我那年二十岁。","第三行，六號。嗰年我二十歲。"],
-"234":[0,5,41.2,1.55,"I've got time.","我有时间。","我得閒。"],
-"235":[1,5,43.1,2.46,"That's the order they walked in.","这就是他们进门的顺序。","佢哋就係咁排住入去。"],
-"236":[4,5,45.91,1.88,"Who's next on the list?","名单上下一个是谁？","張名單下一個係邊個？"],
-"237":[0,5,48.14,1.52,"Audience by arrangement.","观众由专人安排。","觀眾由專人安排。"],
-"239":[6,5,50.01,2.57,"It's Thursday. Time to call again.","星期四了，该再打一次电话了。","星期四喇，又要打去追數。"],
-"240":[1,5,52.93,1.93,"Can you hear me?","听得见吗？","聽唔聽到我講嘢？"],
-"244":[0,5,55.21,2.37,"Tell them it came from Osaka.","告诉他们，是从大阪带回来的。","話畀佢哋知係大阪帶返嚟嘅。"],
-"246":[0,5,57.93,2.36,"How would you like it spelt?","你想怎么拼你的名字？","你個名想點串？"],
-"247":[1,5,60.64,2.58,"Imagine forgetting a thing like that.","这种事他居然也能忘。","咁嘅事佢都可以唔記得。"],
-"249":[1,5,63.57,3.07,"We can have noodles if we go now.","现在走，还来得及去吃碗面。","而家走，仲趕得切去食碗麵。"],
-"1240":[0,5,66.99,1.78,"Can you hear me?","听得见吗？","聽唔聽到我講嘢？"]};
+"227":[1,5,22.43,2.15,"Have these people been paid?","这些人拿到钱了吗？","佢哋收到錢未？"],
+"228":[2,5,24.93,2.89,"Keep the other tag. That's your proof.","另一块牌子留好，拿它做凭证。","另一塊牌留低做憑據。"],
+"229":[4,5,28.17,1.94,"Let's go round the table.","咱们挨个儿说。","我哋逐個講。"],
+"230":[6,5,30.46,1.84,"Put my name down first.","第一个写我的名字。","第一個寫我個名。"],
+"231":[7,5,32.65,1.97,"Which way to the stalls?","请问楼下观众席怎么走？","唔該，樓下觀眾席點行？"],
+"232":[5,5,34.97,2.63,"You can give them my name now.","现在可以告诉他们我叫什么了。","而家可以話我個名畀佢哋知喇。"],
+"233":[0,5,37.95,2.92,"Third row, seat six. I was twenty.","第三排，六号。我那年二十岁。","第三行，六號。嗰年我二十歲。"],
+"234":[0,5,41.22,1.55,"I've got time.","我有时间。","我得閒。"],
+"235":[1,5,43.12,2.46,"That's the order they walked in.","这就是他们进门的顺序。","佢哋就係咁排住入去。"],
+"236":[4,5,45.93,1.88,"Who's next on the list?","名单上下一个是谁？","張名單下一個係邊個？"],
+"237":[0,5,48.16,1.52,"Audience by arrangement.","观众由专人安排。","觀眾由專人安排。"],
+"239":[6,5,50.03,2.57,"It's Thursday. Time to call again.","星期四了，该再打一次电话了。","星期四喇，又要打去追數。"],
+"240":[1,5,52.95,1.93,"Can you hear me?","听得见吗？","聽唔聽到我講嘢？"],
+"244":[0,5,55.23,2.37,"Tell them it came from Osaka.","告诉他们，是从大阪带回来的。","話畀佢哋知係大阪帶返嚟嘅。"],
+"246":[0,5,57.95,2.36,"How would you like it spelt?","你想怎么拼你的名字？","你個名想點串？"],
+"247":[1,5,60.66,2.58,"Imagine forgetting a thing like that.","这种事他居然也能忘。","咁嘅事佢都可以唔記得。"],
+"249":[1,5,63.59,3.07,"We can have noodles if we go now.","现在走，还来得及去吃碗面。","而家走，仲趕得切去食碗麵。"],
+"1240":[0,5,67.01,1.78,"Can you hear me?","听得见吗？","聽唔聽到我講嘢？"]};
  let node=null,active=0,request=0,timer,ctx,voiceBus,cache=new Map(),button=null;
  function init(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
@@ -177,6 +177,7 @@ const Dialogue=(()=>{
  function id(){
   if(isHome||!S||!['read','after','ending'].includes(S.mode))return 0;
   const f=S.flags,n=currentArt;
+  if(n===142)return 1240;
   if(n===134&&!f.ownFault)return 1134;
   if(n===240&&!f.roomOrder&&!f.ownFault)return 1240;
   return cues[n]?n:0
@@ -191,8 +192,8 @@ const Dialogue=(()=>{
    L('Replay voice','重听配音','重聽對白');
   const label=button.disabled?L('Subtitles','字幕','字幕'):action;
   button.title=label;
-  button.setAttribute('aria-label',label+' · '+button.textContent.trim());
-  button.querySelector('.line-note').textContent=phase==='retry'?action:''
+  button.querySelector('.line-note').textContent=phase==='retry'?action:'';
+  button.setAttribute('aria-label',label+' · '+button.textContent.trim())
  }
  function stop(){
   clearTimeout(timer);request++;
@@ -213,7 +214,7 @@ const Dialogue=(()=>{
   let entry=cache.get(part);
   if(entry)return entry;
   const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),14000);
-  entry=fetch('dialogue-'+part+'.mp3?v=20',{signal:abort.signal}).then(r=>{
+  entry=fetch('dialogue-'+part+'.mp3?v=21',{signal:abort.signal}).then(r=>{
    if(!r.ok)throw Error('audio');return r.arrayBuffer()
   }).then(bytes=>new Promise((done,fail)=>ctx.decodeAudioData(bytes,done,fail)))
    .finally(()=>clearTimeout(timeout)).catch(err=>{if(cache.get(part)===entry)cache.delete(part);throw err});
@@ -233,7 +234,7 @@ const Dialogue=(()=>{
    const image=app.querySelector('.canvas canvas')?.ready;
    const limit=manual?15500:6000;
    timer=setTimeout(()=>{if(serial===request){request++;status('retry')}},limit);
-   const [audio]=await Promise.all([reel(part),manual?null:image,new Promise(done=>setTimeout(done,manual?0:210))]);
+   const [audio]=await Promise.all([reel(part),manual?null:image,new Promise(done=>setTimeout(done,manual?0:currentArt===142&&opts.effects?2750:S.mode==='ending'&&S.ep===0?720:210))]);
    if(!valid())return;
    clearTimeout(timer);
    if(ctx.state!=='running'||audio.duration<offset+duration){status('retry');return}
@@ -253,7 +254,7 @@ const Dialogue=(()=>{
  function replay(){
   if(!possible()||!active)return;
   if(node||button?.dataset.state==='loading'){stop();return}
-  play(true)
+  Foley.cancel();play(true)
  }
  function settings(){
   if(!opts.sound||!opts.voices)stop();

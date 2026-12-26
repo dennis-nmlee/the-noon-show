@@ -312,3 +312,7 @@ canvas.sceneArt{display:block;max-width:100%}
 .voice-line[data-state=loading] svg{opacity:.45}
 .voice-line small{color:var(--warm);text-decoration:underline}
 .large .voice-line:not([hidden]){font-size:1.16rem}
+
+.clue-link:not([hidden]){display:inline-flex;align-items:center;gap:.45em;color:var(--warm);font-size:.93rem;margin-top:.5em}
+.clue-link svg{width:19px;height:19px}
+.clue-link[hidden]{display:none}

@@ -134,26 +134,34 @@ const mark=t=>'<div class="mark">'+esc(t)+'</div>';
 // A location is heard once per visit. Repaints, menu changes and a resumed
 // tab must not keep re-triggering the same passing horn or piece of dialogue.
 const heard=new Set();
-const moments={9:'audience',10:'house',14:'house',36:'tiles',40:'tiles',108:'tunnel',118:'house',124:'audience',130:'audience',142:'house'};
-const streets=['port','works','works','', 'cable','port','','works','cable','cable','','works','works','','port'];
-function cue(clip='click'){
- if(!opts.sound||!opts.effects||document.hidden||Score.previewing())return;
- if(!fx)fx=Score.output('fx');
- fx.loop=false;fx.src='audio/'+clip+'.mp3';Score.level(fx,clip==='bell'?1.65:clip==='high'?1.32:1.05);
- fx.play().then(()=>{if(!fx.paused&&fx.src.endsWith('/'+clip+'.mp3'))Score.accent(clip)}).catch(()=>{})
+const moments={18:'port',36:'tiles',99:'cable',108:'tunnel'};
+const streets=['','','works','', 'cable','port','','','cable','','','','','',''];
+function cue(clip='click'){Foley.hit(clip)}
+let fadeCity=0;
+function leaveCity(){
+ if(!bed)return;
+ bed='';
+ const a=ambience;
+ clearTimeout(fadeCity);
+ if(!a?.trim||!opts.sound||!opts.city||document.hidden){a?.pause();return}
+ const p=a.trim.gain,t=a.trim.context.currentTime;
+ p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(0,t+.15);
+ fadeCity=setTimeout(()=>{if(!bed)a.pause()},175)
 }
 function atmosphere(){
  Score.sync();
+ if(!opts.effects||!opts.sound||document.hidden)Foley.cancel(true);
  if(!opts.sound||!opts.effects||document.hidden||Score.previewing())fx?.pause();
  const here=!isHome&&S.mode==='read'&&opts.sound&&opts.city&&!document.hidden&&!Score.previewing();
- const clip=here&&(moments[currentArt]||streets[S.c]);
+ const clip=here&&(moments[currentArt]||(S.p===0&&streets[S.c]));
  const tag=clip?S.c+'-'+clip:'';
- if(!tag||tag!==bed){ambience?.pause();bed=''}
+ if(!tag||tag!==bed)leaveCity();
  if(!tag||heard.has(tag))return;
  if(!ambience)ambience=Score.output('city');
- const a=ambience;
+ const a=ambience;clearTimeout(fadeCity);
+ if(a.trim)a.trim.gain.cancelScheduledValues(a.trim.context.currentTime);
  bed=tag;heard.add(tag);
- a.loop=false;Score.level(a,({house:1.12,audience:.92,tiles:.9,tunnel:.78,port:.34})[clip]||.45);
+ a.loop=false;Score.level(a,({tiles:.75,tunnel:.69,port:.27})[clip]||.4);
  a.src='audio/'+clip+'.mp3';
  a.play().catch(()=>{if(bed===tag){bed='';heard.delete(tag)}})
 }
@@ -309,7 +317,7 @@ function scene(){
  }else if(mode==='fit'){
    n=255;where=L("Pier · Morning photo","码头 · 早上的照片","碼頭 · 朝早張相");heading=L("Pier office · ","码头办公室 · ","碼頭辦事處 · ")+[L("Morning","上午","朝早"),L("Midday","中午","中午"),L("Afternoon","下午","下晝")][builds.indexOf(c)];
    label=L("Help the crew","给工人搭把手","幫工友一把");
-   content=title(label)+L("<p>Claude sends a picture of the three booths before work began. His team has time for one job. Tell him which service the crew need most. Check your evidence if you’re unsure.</p>","<p>方总发来一张开工前拍的照片，三个摊位都在里面。他的人只够做一件事。工人最需要什么服务？拿不准的话，先看看证据。</p>","<p>方生傳咗張開工前影嘅相過嚟，三個攤位都影齊。佢班人淨係夠時間做一樣嘢。工友最需要邊樣服務？未諗掂就睇吓手上啲證據先。</p>")+act(stations.map(([name,about,...steps],i)=>btn('build:'+i,pic(roomImg(i,b[i]+1))+'<span>'+(b[i]?L("Improve ","扩充","擴充"):L("Open ","开设","開設"))+name.toLowerCase()+'<small>'+(b[i]?steps[b[i]]:about)+'</small></span>','btn tile')).join('')+link('evidence',L("Check your evidence","查看证据","睇證據")));
+   content=title(label)+L("<p>Claude sends a picture of the three booths before work began. His team has time for one job. Tell him which service the crew need most. Check your evidence if you’re unsure.</p>","<p>方总发来一张开工前拍的照片，三个摊位都在里面。他的人只够做一件事。工人最需要什么服务？拿不准的话，先看看证据。</p>","<p>方生傳咗張開工前影嘅相過嚟，三個攤位都影齊。佢班人淨係夠時間做一樣嘢。工友最需要邊樣服務？未諗掂就睇吓手上啲證據先。</p>")+act(stations.map(([name,about,...steps],i)=>btn('build:'+i,pic(roomImg(i,b[i]+1))+'<span>'+(b[i]?L("Improve ","扩充","擴充"):L("Open ","开设","開設"))+name.toLowerCase()+'<small>'+esc(b[i]?steps[b[i]]:about).replaceAll('|','<br>')+'</small></span>','btn tile')).join('')+link('evidence',L("Check your evidence","查看证据","睇證據")));
  }else if(mode==='built'){
    n=roomImg(pick,b[pick]);where=L("The ferry bays","码头的三个摊位","碼頭三個攤位");heading=L("Pier office · ","码头办公室 · ","碼頭辦事處 · ")+['',L("Open","已开设","已開設"),L("Expanded","已扩充","已擴充"),L("Independent","独立运营","獨立運作")][b[pick]];label=stations[pick][0];
    content=title(label)+copy(stations[pick][1+b[pick]])+act(go(L("Next · ","下一站 · ","下一站 · ")+story[c+1].place)+link('pier',L("Visit the pier office","去码头办公室看看","去碼頭辦事處睇吓")))
@@ -336,11 +344,11 @@ function render(){
  const warning=offline?L("Saving is unavailable in this browser. Keep this tab open.","这个浏览器无法保存进度。请保持当前页面打开。","呢個瀏覽器儲存唔到進度。請唔好閂呢個分頁。"):recovered?(S?L("Your last working save was restored.","已恢复上一次可用的存档。","已經還原上一次用到嘅存檔。"):L("The previous save was unreadable. Start a new investigation.","无法读取之前的存档。请重新调查。","之前嘅存檔讀唔到。請重新調查。")):'';
  app.innerHTML=(warning?'<div class="flag" role="status">'+warning+'</div>':'')+(isHome?home():scene());
  if(!isHome)paintScene(currentArt);
- Dialogue.enter();
+ Dialogue.enter();Foley.scene();
  if(!isHome&&S.mode==='challenge'){
    const id=games[S.c];
-   const dispose=mountPuzzle($('#puzzle'),id,{state:S.task,relaxed:opts.relaxed,changePace:()=>toggle('relaxed'),sound:()=>cue('click'),save:t=>{S.task=t;save()},done:(pass,msg)=>{
-     if(panel.open)panel.close();S.flags[id]=pass;S.log[S.c]=msg;S.msg=msg;S.mode='result';S.task={};save();cue(id==='bell'&&pass?'bell':pass?'high':'click');render()
+   const dispose=mountPuzzle($('#puzzle'),id,{state:S.task,relaxed:opts.relaxed,changePace:()=>toggle('relaxed'),sound:()=>cue(id==='tiles'?'tile':['relay','cable','feed'].includes(id)&&S.task.active?'relay':'click'),save:t=>{S.task=t;save()},done:(pass,msg)=>{
+     if(panel.open)panel.close();S.flags[id]=pass;S.log[S.c]=msg;S.msg=msg;S.mode='result';S.task={};save();cue(id==='bell'&&pass?'bell':pass?'high':'low');render()
    }});
    if(S.mode==='challenge')cleanup=dispose;else dispose()
  }
@@ -354,7 +362,7 @@ function render(){
  }
 }
 function show(title,body,light=false){
- Dialogue.stop();
+ Dialogue.stop();Foley.cancel();
  if(!panel.open)document.dispatchEvent(new Event('puzzlepause'));
  if(!panel.open)focusBefore=document.activeElement;
  panel.className=light?'lightbox':'';
@@ -383,7 +391,7 @@ function menu(){
  option('sound',L("Sound","声音","聲音"),L("All audio, including voices","控制所有声音，包括配音","控制所有聲音，包括配音"))+
  option('voices',L("Voice acting","角色配音","角色配音"),L("Short English lines with subtitles. Tap a line to play it again.","英语短句配中文字幕，轻点字幕可重听。","英文對白配中文字幕，撳字幕可以再聽。"))+
  option('city',L("City sounds","环境声","環境聲"),L("Harbour, traffic and room sounds","海港、车流和室内环境声","海港、車聲同室內環境聲"))+
- option('effects',L("Sound effects","操作音效","操作音效"),L("Switches, bells and button clicks","开关、铃声和按键声","開關、鐘聲同撳掣聲"))+Score.controls()+
+ option('effects',L("Sound effects","操作音效","操作音效"),L("Recorded clues, switches and bells","录音线索、开关和铃声","錄音線索、開關同鐘聲"))+Score.controls()+
  (inClock?L("<p class=\"details\">Your taps are saved. You can change the timer for the next signal.</p>","<p class=\"details\">已记下你点中的次数。下一轮信号开始前可以更改计时设置。</p>","<p class=\"details\">撳中咗幾多次已經記低咗。下一輪開始前可以改計時設定。</p>"):option('relaxed',L("Untimed signals","信号挑战不限时","訊號挑戰不限時"),L("Keep the five targets and remove the three-second deadline","仍要点中五次，取消三秒时限","一樣要撳中五次，取消三秒時限")))+
  option('large',L("Larger text","大号字","大字"),L("Enlarge story and puzzle prose","放大故事和谜题中的文字","放大故事同謎題嘅文字"))+
  option('still',L("Reduced motion","减少动态效果","減少動態效果"),L("Use still cuts between scenes","以静态画面切换场景","用靜止畫面轉場"))+
@@ -435,6 +443,7 @@ function toggle(k){
  if(k==='still'&&!isHome&&S.mode==='read')render();
  if(k==="relaxed"&&!isHome&&S.mode==="challenge"&&!S.task?.active)render();
  if(k==='sound'||k==='voices')Dialogue.settings();
+ if(['effects','sound'].includes(k)){Foley.settings();if(opts.sound&&opts.effects)Foley.prime()}
  if(k==='sound')updateSoundIcons();
  if(panel.open){let top=panel.scrollTop;menu();panel.scrollTop=top;panel.querySelector('[data-a="toggle:'+k+'"]')?.focus({preventScroll:true})}
  else if(isHome&&k!=='sound')render();
@@ -443,6 +452,7 @@ function toggle(k){
 function action(a){
  if(ReadTest.action(a))return;
  let [cmd,s='']=a.split(':'),[i,j]=s.split('-').map(Number);
+ if(cmd==='listenClue')return Foley.replay();
  if(cmd==='say')return Dialogue.replay();
  if(cmd==='lang'){
    if(i===Locale.current)return;
@@ -459,7 +469,7 @@ function action(a){
  if(cmd==='playScore')return Score.transport();
  if(cmd==='menu'||cmd==='close')Score.back();
  const f=S?.flags;
- if(cmd!=='close'&&cmd!=='toggle'&&cmd!=='begin')cue('click');
+ if(!['close','toggle','begin','sign','build'].includes(cmd))cue('click');
  switch(cmd){
  case 'close':panel.close();return;
  case 'menu':menu();return;
@@ -545,7 +555,7 @@ document.addEventListener('keydown',e=>{
   const btn=app.querySelector('[data-a="next"],[data-a="ep"]');if(btn){e.preventDefault();btn.click()}
  }
 });
-Score.init();Dialogue.init();
+Score.init();Dialogue.init();Foley.init();
 document.addEventListener('visibilitychange',atmosphere);
 panel.addEventListener('close',()=>{if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true})});
 render()
