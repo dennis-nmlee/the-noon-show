@@ -137,7 +137,8 @@ const Score=(()=>{
    hush();update();return
   }
   wake();
-  const volume=mix()*settings.level/100;
+  // Apply the boost after scene ducking. Direct media playback is clamped in gainTo.
+  const volume=1.25*mix()*settings.level/100;
   if(current&&current.id===id&&playingAs===as&&!current.audio.ended&&!current.audio.paused){
    gainTo(current,volume,.42);update();return
   }
