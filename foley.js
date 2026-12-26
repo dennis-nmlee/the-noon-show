@@ -29,8 +29,21 @@ const Foley=(()=>{
   g.gain.linearRampToValueAtTime(0,now+.045);
   try{src.stop(now+.05)}catch{}
  }
+ // Load the single curtain cue only on the last page of an ending.
+ let curtain;
+ function prepareCurtain(){
+  if(curtain||!enabled())return;
+  curtain=Score.output('fx');
+  curtain.loop=false;curtain.preload='auto';curtain.src='curtain.mp3?v=23'
+ }
+ function finish(){
+  if(!enabled()||panel.open||isHome||S?.mode!=='closed')return;
+  prepareCurtain();
+  curtain.currentTime=0;
+  curtain.play().catch(()=>{})
+ }
  function cancel(all=false){
-  next++;clearTimeout(timeout);
+  next++;clearTimeout(timeout);curtain?.pause();
   for(const item of running)if(all||item.clue)fade(item);
   Score.dip('clue',1)
  }
@@ -82,6 +95,7 @@ const Foley=(()=>{
   else return;
   if(isHome||!enabled())return;
   prime();
+  if(S.mode==='ending'&&S.ep===3)prepareCurtain();
   const clip=entry();if(!clip)return;
   const mine=next;
   const valid=()=>mine===next&&enabled()&&!panel.open;
@@ -119,5 +133,5 @@ const Foley=(()=>{
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel(true)});
   window.addEventListener('pagehide',()=>cancel(true))
  }
- return {hit,scene,prime,init,cancel,replay,settings}
+ return {hit,scene,prime,init,cancel,replay,settings,finish}
 })();

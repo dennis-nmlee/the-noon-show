@@ -316,3 +316,41 @@ canvas.sceneArt{display:block;max-width:100%}
 .clue-link:not([hidden]){display:inline-flex;align-items:center;gap:.45em;color:var(--warm);font-size:.93rem;margin-top:.5em}
 .clue-link svg{width:19px;height:19px}
 .clue-link[hidden]{display:none}
+
+/* Curtain call. The last illustration remains available at full brightness via zoom. */
+.curtain{background:#0c2428;color:#faf3e3}
+.curtain .plate,.curtain .top,.curtain .canvas{background:#0c2428}
+.curtain .track,.curtain .folio{display:none}
+.curtain .where em{color:#f5d7af;font:italic 1.17rem var(--serif);letter-spacing:-.02em}
+:root:not([lang=en]) .curtain .where em{font-style:normal;letter-spacing:.19em}
+.curtain .canvas{container-type:inline-size}
+.curtain .canvas :is(img,.sceneArt){display:block;animation:none}
+.end-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:min(8cqw,6svh);background:linear-gradient(#091e2211 8%,#04191e30 28%,#04191ec4 63%,#0c2428);color:#fff6df;text-shadow:0 2px 15px #06181ddd;pointer-events:none}
+.end-emblem{display:flex;align-items:center;gap:14px;color:#ffcf99;margin-top:clamp(9px,3cqw,19px)}
+.end-emblem svg{width:clamp(52px,15cqw,84px);height:auto;filter:drop-shadow(0 1px 3px #0006)}
+.end-emblem:before,.end-emblem:after{content:"";height:1px;width:clamp(32px,13cqw,96px);background:currentColor;opacity:.82}
+.end-title{display:block;padding:.04em .13em .1em;font:400 clamp(44px,16cqw,110px)/1 var(--serif);letter-spacing:-.055em}
+.end-title i{font-weight:400;letter-spacing:-.065em}
+:root:not([lang=en]) .end-title{font-family:'Songti TC','Songti SC','Noto Serif CJK TC',var(--serif);letter-spacing:.17em;text-indent:.17em;font-size:clamp(40px,13cqw,94px);font-weight:500}
+.curtain .copy{text-align:center;max-width:490px}
+.curtain .copy>.mark{color:#ffb585;justify-content:center;letter-spacing:.21em}
+.curtain .copy h1{font-size:clamp(2rem,5vw,3.2rem);text-wrap:balance}
+.curtain .storytext{color:#f5eee0}
+.curtain .storytext p{margin-inline:auto}
+.curtain .storytext+.storytext{border-top:1px solid #ebcc9552;padding-top:.95rem}
+.curtain .small,.curtain .link{color:#c4d2cc}
+.curtain .btn{border-color:#d9e1d354;justify-content:center;text-align:center}
+.curtain .btn:hover,.curtain .link:hover{background:#ffffff10;color:#fff9ee}
+.curtain .btn.primary{background:#f2dfbe;color:#102b30}
+.curtain .btn.primary:hover{background:#fff1d7}
+.film .curtain .end-card{animation:endLight 1.25s ease-out both}
+.film .curtain .end-title{animation:endType 1.05s .12s ease-out both}
+.film .curtain .end-emblem{animation:endLight .82s .55s ease-out both}
+.film .curtain .copy{animation:endCopy .7s ease-out both}
+@keyframes endLight{from{opacity:0}to{opacity:1}}
+@keyframes endType{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes endCopy{from{opacity:.62}to{opacity:1}}
+@media(max-height:550px) and (orientation:landscape){
+ .end-title,:root:not([lang=en]) .end-title{font-size:clamp(32px,14cqw,19svh)}
+ .end-emblem{margin-top:6px}.end-emblem svg{max-height:8svh}
+}

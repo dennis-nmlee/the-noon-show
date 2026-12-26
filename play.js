@@ -227,13 +227,23 @@ function paintScene(n){
  })()
 }
 
+const endLabel=()=>L("The End","剧终","劇終");
+function endCard(){
+ // The suspended apron and roof truss echo the Coliseum on the opening page.
+ return '<span class="end-card" aria-hidden="true">'+
+   '<span class="end-title">'+L('<i>The</i> End','剧终','劇終')+'</span>'+
+   '<span class="end-emblem"><svg viewBox="0 0 84 36" width="84" height="36" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4">'+
+   '<path d="M4 9 42 2l38 7-19 16-19 5-19-5Z M4 9l38 9 38-9 M42 18v12 M19 12l10 14 M65 12 55 26 M31 15l5 13 M53 15l-5 13 M28 27v6h28v-6 M16 33h52"/></svg></span></span>'
+}
 function frame(n,html,where,time,foot,progress,alt,extra=''){
  currentArt=n;
  [time,where]=sceneHeader(n,time,where);
  const pair=S.mode==='read'&&reels[n];
- return '<div class="shell '+extra+'"><div class="plate"><header class="top"><div class="where"><span class="clock">'+time+'</span><span class="mark">'+esc(where)+'</span></div><div class="right">'+
+ const byline=S.mode==='closed'?'<em>'+L('The Noon Show','午场','午場')+'</em>':
+  '<span class="clock">'+time+'</span><span class="mark">'+esc(where)+'</span>';
+ return '<div class="shell '+extra+'"><div class="plate"><header class="top"><div class="where">'+byline+'</div><div class="right">'+
  tool('toggle:sound',opts.sound?'sound':'muted',opts.sound?L("Mute sound","静音","靜音"):L("Enable sound","开启声音","開聲"))+tool('journal','book',L("Casebook","调查手册","調查手冊"))+tool('menu','menu',L("Menu","菜单","選單"))+'</div></header>'+
- (pair?'<div class="shotstage">':'')+btn('zoom',sceneArt(n),'canvas',L("aria-label=\"View illustration · ","aria-label=\"放大插画 · ","aria-label=\"放大插畫 · ")+esc(plates[n]||alt)+'"')+(pair?shotButton()+'</div>':'')+
+ (pair?'<div class="shotstage">':'')+btn('zoom',sceneArt(n)+(S.mode==='closed'?endCard():''),'canvas',L("aria-label=\"View illustration · ","aria-label=\"放大插画 · ","aria-label=\"放大插畫 · ")+esc(plates[n]||alt)+'"')+(pair?shotButton()+'</div>':'')+
  '<div class="track"><i style="width:'+progress+L("%\"></i></div><div class=\"folio\"><em>The Noon Show</em><span>","%\"></i></div><div class=\"folio\"><em>午场</em><span>","%\"></i></div><div class=\"folio\"><em>午場</em><span>")+esc(foot)+'</span></div></div>'+
  '<div class="page"><section class="copy">'+html+'</section></div></div>'
 }
@@ -330,10 +340,11 @@ function scene(){
    content=title(label)+copy(finalScene(S,e[1+S.ep]))+(S.ep===3?L("<aside class=\"details decision-note\"><b>What your choice changed</b>","<aside class=\"details decision-note\"><b>你的选择改变了什么</b>","<aside class=\"details decision-note\"><b>你嘅選擇改變咗啲乜</b>")+paragraphs(endingWhy(S))+'</aside>':'')+act(go(S.ep===3?L("Curtain call","谢幕","謝幕"):L("Continue","继续","繼續"),'ep'))
  }else if(mode==='closed'){
    n=(27*9+S.end);heading=L("Curtain call","谢幕","謝幕");time=L("Later","后来","之後");where=L("Hong Kong","香港","香港");label=endings[S.end][0];
-   content=title(label)+copy(L("You chose to ","你选择","你揀咗")+[L("publish your findings","公开调查结果","公開調查結果"),L("negotiate in private","私下协商","私下和解"),L("ask for another broadcast","申请再直播一次","申請再直播一次")][Math.floor(S.end/3)]+L(". ","。","。")+[L("All 63 have their full pay. The committee reopened twelve years of shows.","63人都拿到了全额报酬。委员会重查过去十二年的演出。","63個人全部收足錢。委員會翻查過去十二年嘅演出。"),L("Everyone has their full Sunday pay. No earlier shows were reopened.","所有人都拿到了星期日的全额报酬。以前的演出没有重查。","個個都收足星期日嗰份工錢。之前啲騷就冇翻查。"),L("The 61 still owed money must file individual claims.","还有61人没领齐工钱，得分别提出索赔。","仲有61個人未收足工錢，要逐個提出索償。"),L("All 63 were paid by closing time. They share a single credit.","下班前，63人都领到了钱。字幕上只有一个集体署名。","收工前，63個人都收到錢。字幕淨係出咗個集體名。"),L("After six weeks all 63 received their wages. The credits never changed.","六个星期后，63人都拿到了工资。字幕一直没改。","六個星期後，63個人都出咗糧。字幕一路冇改。"),L("The staff made a loan. Sunday’s wages are still in dispute.","职员借了笔钱给工人。星期日的工钱仍有争议。","班職員借咗筆錢畀工友。星期日嗰份糧仲未傾掂。"),L("All 63 were paid for both performances.","两场的报酬，63人都领齐了。","兩場嘅工錢，63個人都收足。"),L("The tram show paid a new fee. Sunday’s debt is still open.","电车上的那场演出另付了酬劳。星期日的欠款仍未结清。","電車嗰場騷另外畀咗錢。星期日嗰筆數仲未清。"),L("Only the archive was paid for the repeat. Sunday’s claim remains open.","重播费只付给了档案馆。星期日的索赔仍未结案。","重播費淨係畀咗檔案館。星期日嘅索償仲未結案。")][S.end])+'<div class="storytext"><p class="small">'+gallery.length+L(" of nine endings seen. Your casebook keeps each ending you uncover.</p></div>"," / 9 个结局已解锁。调查手册里可以重温每个看过的结局。</p></div>"," / 9 個結局睇過。調查手冊入面可以重溫睇過嘅結局。</p></div>")+act(
+   foot=heading;
+   content='<h1 tabindex="-1" aria-label="'+esc(endLabel()+' · '+label)+'">'+esc(label)+'</h1>'+copy(L("You chose to ","你选择","你揀咗")+[L("publish your findings","公开调查结果","公開調查結果"),L("negotiate in private","私下协商","私下和解"),L("ask for another broadcast","申请再直播一次","申請再直播一次")][Math.floor(S.end/3)]+L(". ","。","。")+[L("All 63 have their full pay. The committee reopened twelve years of shows.","63人都拿到了全额报酬。委员会重查过去十二年的演出。","63個人全部收足錢。委員會翻查過去十二年嘅演出。"),L("Everyone has their full Sunday pay. No earlier shows were reopened.","所有人都拿到了星期日的全额报酬。以前的演出没有重查。","個個都收足星期日嗰份工錢。之前啲騷就冇翻查。"),L("The 61 still owed money must file individual claims.","还有61人没领齐工钱，得分别提出索赔。","仲有61個人未收足工錢，要逐個提出索償。"),L("All 63 were paid by closing time. They share a single credit.","下班前，63人都领到了钱。字幕上只有一个集体署名。","收工前，63個人都收到錢。字幕淨係出咗個集體名。"),L("After six weeks all 63 received their wages. The credits never changed.","六个星期后，63人都拿到了工资。字幕一直没改。","六個星期後，63個人都出咗糧。字幕一路冇改。"),L("The staff made a loan. Sunday’s wages are still in dispute.","职员借了笔钱给工人。星期日的工钱仍有争议。","班職員借咗筆錢畀工友。星期日嗰份糧仲未傾掂。"),L("All 63 were paid for both performances.","两场的报酬，63人都领齐了。","兩場嘅工錢，63個人都收足。"),L("The tram show paid a new fee. Sunday’s debt is still open.","电车上的那场演出另付了酬劳。星期日的欠款仍未结清。","電車嗰場騷另外畀咗錢。星期日嗰筆數仲未清。"),L("Only the archive was paid for the repeat. Sunday’s claim remains open.","重播费只付给了档案馆。星期日的索赔仍未结案。","重播費淨係畀咗檔案館。星期日嘅索償仲未結案。")][S.end])+'<div class="storytext"><p class="small">'+gallery.length+L(" of nine endings seen. Your casebook keeps each ending you uncover.</p></div>"," / 9 个结局已解锁。调查手册里可以重温每个看过的结局。</p></div>"," / 9 個結局睇過。調查手冊入面可以重溫睇過嘅結局。</p></div>")+act(
     go(L("What shaped this ending?","为什么是这个结局？","點解會係呢個結局？"),'outcome')+btn('retry',L("Reconsider the ruling","重新考虑裁决","再諗吓點裁決"))+btn('chapters',L("Replay from a chapter","选择章节重玩","揀一章重玩"))+link('archives',L("Visit the reading room","去阅览室","去閱覽室"))+link('home',L("Return to title","回到首页","返首頁")))
  }
- return frame(n,mark(heading)+content,where,time,foot,chapterProgress,label,mode==='read'&&c===0&&p===0?'opening':'')
+ return frame(n,mark(heading)+content,where,time,foot,chapterProgress,label,mode==='closed'?'curtain':mode==='read'&&c===0&&p===0?'opening':'')
 }
 function leave(){
  releaseScene();
@@ -469,7 +480,8 @@ function action(a){
  if(cmd==='playScore')return Score.transport();
  if(cmd==='menu'||cmd==='close')Score.back();
  const f=S?.flags;
- if(!['close','toggle','begin','sign','build'].includes(cmd))cue('click');
+ const curtain=cmd==='ep'&&S.mode==='ending'&&S.ep===3;
+ if(!curtain&&!['close','toggle','begin','sign','build'].includes(cmd))cue('click');
  switch(cmd){
  case 'close':panel.close();return;
  case 'menu':menu();return;
@@ -482,7 +494,7 @@ function action(a){
  show(L("Reading room","阅览室","閱覽室"),head(L("The city underneath","故事背后的城市","故事背後嘅城市"))+L("<p>The Noon Show · 午場 is an original story about a cancelled concert and a disputed day’s pay. The setting and people are fictional. The following notes include discoveries from the later chapters.</p>","<p>《午场》讲的是一场取消的演唱会和一天工钱引发的争议。故事为原创，背景及人物均属虚构。以下笔记会透露后续章节的调查结果。</p>","<p>《午場》係一個原創故事，講一場取消咗嘅演唱會，同一日工錢引起嘅爭拗。故事背景同人物純屬虛構。以下筆記會透露後面幾章查到嘅嘢。</p>")+$('#reading'+(Locale.current||'')).innerHTML+L("<h3>Production</h3><p>Story, design and programming by ChatGPT. Original illustrations created with OpenAI image generation. The original score, environmental sounds and effects were generated with Sound. Listen to all 18 tracks in Settings. All game assets run locally in the browser. No microphone, location, trading or account access.</p>","<h3>制作名单</h3><p>故事、设计与程序由ChatGPT创作。原创插图使用OpenAI图像生成工具绘制。原创配乐、环境声和音效由Sound生成。在“设置”里可以听到全部18首配乐。游戏素材均在浏览器本地运行。游戏不会使用麦克风、获取位置、执行交易或访问账户。</p>","<h3>製作名單</h3><p>故事、設計同程式由ChatGPT創作。原創插圖用OpenAI圖像生成工具繪製。原創配樂、環境聲同音效由Sound生成。喺「設定」可以聽齊18首配樂。所有遊戲素材都喺瀏覽器本機運行。遊戲唔會用你支咪、讀取你嘅位置、進行交易或者存取戶口資料。</p>")+acts(link('close',L("Close reading room","关闭阅览室","離開閱覽室"))));return;
  case 'shots':return showShots(i);
  case 'zoom':if(S.mode==='read'&&reels[currentArt])return showShots(0);
- show($('.where .mark').textContent,btn('close',pic(sceneNumber,'',plates[sceneNumber]),'gallery',L("aria-label=\"Close illustration · ","aria-label=\"关闭插图 · ","aria-label=\"關閉插圖 · ")+esc(plates[sceneNumber])+'"'),true);return;
+ show(S.mode==='closed'?endings[S.end][0]:$('.where .mark').textContent,btn('close',pic(sceneNumber,'',plates[sceneNumber]),'gallery',L("aria-label=\"Close illustration · ","aria-label=\"关闭插图 · ","aria-label=\"關閉插圖 · ")+esc(plates[sceneNumber])+'"'),true);return;
  case 'cast':
  {let [name,age,job,,bio]=cast[i];show(L("People","人物","人物"),pic(i,'wide',name)+head(name)+mark(age+'   /   '+job+'   /   '+trait(i,f))+paragraphs(bio)+acts(link('people',L("View all portraits","查看全部肖像","睇晒所有肖像"))));return}
  case 'people':
@@ -539,7 +551,7 @@ function action(a){
  case 'retry':S.mode='rule';break;
  default:return
  }
- save();render()
+ save();render();if(curtain)Foley.finish()
 }
 document.addEventListener('click',e=>{
  const target=e.target.closest('button[data-a]');if(!target||target.disabled)return;

@@ -82,7 +82,8 @@ const Score=(()=>{
  }
  function scene(){
   if(isHome||!S)return ['',[]];
-  if(S.mode==='ending'||S.mode==='closed')return ['end'+S.end,finales[S.end]];
+  if(S.mode==='closed')return ['curtain',[]];
+  if(S.mode==='ending')return ['end'+S.end,finales[S.end]];
   if(S.mode==='fit'||S.mode==='built')return ['pier'+S.c,['pier','harbour','tiles']];
   if(S.mode==='rule')return ['rule',['mirror','ruling']];
   if(S.c===10&&S.p>=4)return ['call',['wire','yan','mirror']];
@@ -92,7 +93,7 @@ const Score=(()=>{
  function mix(){
   if(preview)return .92;
   if(!S)return 0;
-  if(S.mode==='ending'||S.mode==='closed')return .79;
+  if(S.mode==='ending')return .79;
   if(S.mode==='challenge')return ['relay','cable','feed'].includes(games[S.c])?.22:.38;
   if(S.mode==='read'){
    // Let telltale fragments of applause and room tone through.
@@ -176,6 +177,16 @@ const Score=(()=>{
   const [next,seq]=scene();
   if(next!==state){completed=false;state=next;idx=0;order=seq;bookmark=null}
   const id=preview||order[idx],as=preview?'album':'story';
+  // Let the existing ending score resolve once. No next track on the end card.
+  if(state==='curtain'&&!preview&&!unseen&&!document.hidden&&!muted()&&!held){
+   token++;
+   for(const d of slots){
+    if(!d.audio.paused&&!(d.raf&&d.target===0)){
+     d.serial++;gainTo(d,0,playingAs==='album'?.32:3.6,true)
+    }
+   }
+   update();return
+  }
   if(unseen||document.hidden||muted()||!id||held||(!preview&&completed)){
    hush();update();return
   }
